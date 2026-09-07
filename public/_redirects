@@ -1,8 +1,8 @@
 # Cloudflare Pages — regras explícitas de fallback da SPA.
 #
 # /api/*       -> tratado pelas Pages Functions (functions/api/**), nunca cai aqui.
-# /posts/:slug -> tratado pela Pages Function functions/posts/[slug].ts (SSR),
-#                 também nunca cai aqui.
+# /, /about, /posts e /posts/:slug são tratados por Pages Functions (SSR),
+# então também nunca caem aqui.
 #
 # O rewrite aponta para "/" (não "/index.html"): o Cloudflare Pages normaliza
 # qualquer request para o path literal "/index.html" com um redirect 308 para
@@ -14,7 +14,18 @@
 # status 200. Qualquer outra URL não listada aqui, e sem asset estático
 # correspondente, recebe um 404 real do Cloudflare Pages — evitando soft 404s
 # em que URLs inexistentes eram silenciosamente redirecionadas para a home.
-/about                   /  200
+# URLs equivalentes da estrutura anterior, antes do prefixo /posts/.
+/bits-transistors-and-logic-gates-the-foundations-behind-software/ /posts/bits-transistors-and-logic-gates-the-foundations-behind-software 301
+/bits-transistores-e-portas-logicas-os-fundamentos-por-tras-do-software/ /posts/bits-transistores-e-portas-logicas-os-fundamentos-por-tras-do-software 301
+/updates-from-the-fourth-week-of-july/ /posts/updates-from-the-fourth-week-of-july 301
+/atualizacoes-da-quarta-semana-de-julho/ /posts/atualizacoes-da-quarta-semana-de-julho 301
+/building-yorokobi-studio-the-beginning-of-a-long-visual-novel-journey/ /posts/building-yorokobi-studio-the-beginning-of-a-long-visual-novel-journey 301
+/construindo-a-yorokobi-studio-o-inicio-de-uma-longa-jornada-com-visual-novels/ /posts/construindo-a-yorokobi-studio-o-inicio-de-uma-longa-jornada-com-visual-novels 301
+/why-i-chose-visual-novels-as-my-first-serious-game-project/ /posts/why-i-chose-visual-novels-as-my-first-serious-game-project 301
+/por-que-escolhi-visual-novels-como-meu-primeiro-projeto-serio-de-jogo/ /posts/por-que-escolhi-visual-novels-como-meu-primeiro-projeto-serio-de-jogo 301
+/building-my-personal-blog/ /posts/building-my-personal-blog 301
+/primeiro-post-de-teste/ /posts/primeiro-post-de-teste 301
+
 /search                  /  200
 /admin                   /  200
 /admin/login             /  200

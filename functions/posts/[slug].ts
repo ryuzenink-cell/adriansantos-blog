@@ -18,6 +18,7 @@ import {
   renderFallbackErrorPage,
   renderPostDocument,
   type ErrorPageOptions,
+  type PostLink,
 } from '../_lib/post-html';
 
 const NOT_FOUND: ErrorPageOptions = {
@@ -49,6 +50,12 @@ async function renderError(
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ env, request, params }) => {
+  const requestedUrl = new URL(request.url);
+  if (requestedUrl.pathname.endsWith('/')) {
+    requestedUrl.pathname = requestedUrl.pathname.replace(/\/+$/, '');
+    return Response.redirect(requestedUrl.toString(), 308);
+  }
+
   const rawSlug = params.slug;
   const slug = Array.isArray(rawSlug) ? rawSlug[0] : rawSlug;
   if (!slug) return renderError(env, request, NOT_FOUND);
@@ -78,10 +85,34 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
 
   const post = toPostDTO(row, tags);
 
+  let relatedPosts: PostLink[] = [];
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT p.title, p.slug, p.language,
+              (SELECT COUNT(*)
+                 FROM post_tags candidate_tags
+                 JOIN post_tags source_tags ON source_tags.tag_id = candidate_tags.tag_id
+                WHERE candidate_tags.post_id = p.id AND source_tags.post_id = ?) AS shared_tags
+         FROM posts p
+        WHERE p.status = 'published' AND p.id <> ? AND p.language = ?
+        ORDER BY shared_tags DESC, COALESCE(p.published_at, p.created_at) DESC
+        LIMIT 3`,
+    )
+      .bind(row.id, row.id, row.language)
+      .all<PostLink & { shared_tags: number }>();
+    relatedPosts = results.map(({ title, slug: relatedSlug, language }) => ({
+      title,
+      slug: relatedSlug,
+      language,
+    }));
+  } catch {
+    relatedPosts = [];
+  }
+
   try {
     const shell = await fetchIndexShell(env, request);
     if (!shell.ok) return renderError(env, request, SERVICE_UNAVAILABLE);
-    return renderPostDocument(shell, post);
+    return renderPostDocument(shell, post, relatedPosts);
   } catch {
     return renderError(env, request, SERVICE_UNAVAILABLE);
   }

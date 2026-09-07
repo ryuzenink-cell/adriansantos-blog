@@ -8,12 +8,14 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { parseContent } from '../utils/toc';
 import { formatLongDate } from '../utils/date';
 import { datesDiffer, estimateReadingMinutes } from '../utils/reading';
+import { getPostAlternates } from '../utils/postAlternates';
 import type { Post } from '../types';
 
 /** Página de um post: /posts/:slug — busca no D1 via /api/public/post. */
 export function PostPage() {
   const { slug } = useParams<{ slug: string }>();
   const [post, setPost] = useState<Post | null>(null);
+  const [allPosts, setAllPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -22,9 +24,12 @@ export function PostPage() {
     let active = true;
     setLoading(true);
     setNotFound(false);
-    api
-      .getPublicPost(slug)
-      .then((p) => active && setPost(p))
+    Promise.all([api.getPublicPost(slug), api.getPublicPosts()])
+      .then(([loadedPost, loadedPosts]) => {
+        if (!active) return;
+        setPost(loadedPost);
+        setAllPosts(loadedPosts);
+      })
       .catch((e) => {
         if (!active) return;
         if (e instanceof ApiError && e.status === 404) setNotFound(true);
@@ -41,6 +46,17 @@ export function PostPage() {
     () => (post ? parseContent(post.content_html) : { html: '', headings: [] }),
     [post],
   );
+  const alternates = useMemo(
+    () => (post ? getPostAlternates(post.slug) : []),
+    [post],
+  );
+  const relatedPosts = useMemo(
+    () => post
+      ? allPosts.filter((candidate) => candidate.slug !== post.slug && candidate.language === post.language).slice(0, 3)
+      : [],
+    [allPosts, post],
+  );
+  const translatedPost = alternates.find((alternate) => alternate.slug !== post?.slug);
 
   // Mantém title/description/canonical coerentes em navegações client-side
   // (chegar aqui via link da SPA, sem passar pelo SSR de functions/posts/[slug].ts).
@@ -50,6 +66,7 @@ export function PostPage() {
     canonicalPath: post ? `/posts/${post.slug}` : undefined,
     language: post?.language,
     type: 'article',
+    alternates,
   });
 
   if (loading) {
@@ -119,6 +136,27 @@ export function PostPage() {
 
         <PostContent html={parsed.html} />
 
+        {translatedPost && (
+          <p className="post__translation">
+            <Link to={translatedPost.path} hrefLang={translatedPost.hreflang}>
+              {isPt ? 'Read this article in English' : 'Leia este artigo em português'}
+            </Link>
+          </p>
+        )}
+
+        {relatedPosts.length > 0 && (
+          <section className="post__related" aria-labelledby="related-posts-title">
+            <h2 id="related-posts-title">{isPt ? 'Artigos relacionados' : 'Related articles'}</h2>
+            <ul className="archive__list">
+              {relatedPosts.map((related) => (
+                <li key={related.id} className="archive__item">
+                  <Link to={`/posts/${related.slug}`} className="archive__link">{related.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <footer className="post__footer">
           <p className="post__footer-title">{isPt ? 'Continue explorando' : 'Keep exploring'}</p>
           <p className="post__footer-copy">
@@ -127,7 +165,7 @@ export function PostPage() {
               : 'Read more technical articles or look for a specific topic.'}
           </p>
           <nav className="post__footer-links" aria-label={isPt ? 'Próximos passos' : 'Next steps'}>
-            <Link to="/">← {isPt ? 'Todos os artigos' : 'All articles'}</Link>
+            <Link to="/posts">← {isPt ? 'Todos os artigos' : 'All articles'}</Link>
             <Link to="/search">{isPt ? 'Buscar no blog' : 'Search the blog'} →</Link>
           </nav>
         </footer>

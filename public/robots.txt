@@ -1,9 +1,11 @@
 User-agent: *
 Allow: /
+Allow: /api/public/
 
 Disallow: /admin
 Disallow: /login
 Disallow: /dashboard
-Disallow: /api
+Disallow: /api/auth
+Disallow: /api/posts
 
 Sitemap: https://adriansantos.blog/sitemap.xml

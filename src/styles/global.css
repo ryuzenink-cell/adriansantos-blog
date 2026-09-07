@@ -603,6 +603,13 @@ button {
   gap: 0.55rem;
 }
 
+.archive__item time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
 .archive__link {
   font-size: 1.05rem;
 }
@@ -736,6 +743,17 @@ button {
   margin-top: 3rem;
   padding: 1.5rem 0 0;
   border-top: 2px solid var(--text);
+}
+
+.post__translation,
+.post__related {
+  margin-top: 2rem;
+}
+
+.post__related h2 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  letter-spacing: 0;
 }
 
 .post__footer-title {

@@ -5,6 +5,7 @@ const SITE_URL = 'https://adriansantos.blog';
 const SITE_NAME = 'AdrianSantos.blog';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
 const DEFAULT_OG_IMAGE_ALT = 'Adrian Santos, Software Engineering, adriansantos.blog.';
+const EMPTY_ALTERNATES: Array<{ hreflang: string; path: string }> = [];
 
 export interface DocumentMeta {
   title: string;
@@ -13,6 +14,7 @@ export interface DocumentMeta {
   canonicalPath?: string;
   language?: Language;
   type?: 'website' | 'article';
+  alternates?: Array<{ hreflang: string; path: string }>;
 }
 
 function setMetaDescription(content: string) {
@@ -33,6 +35,18 @@ function setCanonical(path: string) {
     document.head.appendChild(tag);
   }
   tag.setAttribute('href', `${SITE_URL}${path}`);
+}
+
+function setAlternates(alternates: Array<{ hreflang: string; path: string }>) {
+  document.querySelectorAll('link[data-managed-hreflang]').forEach((tag) => tag.remove());
+  for (const alternate of alternates) {
+    const tag = document.createElement('link');
+    tag.setAttribute('rel', 'alternate');
+    tag.setAttribute('hreflang', alternate.hreflang);
+    tag.setAttribute('href', `${SITE_URL}${alternate.path}`);
+    tag.setAttribute('data-managed-hreflang', 'true');
+    document.head.appendChild(tag);
+  }
 }
 
 function setNamedMeta(name: string, content: string) {
@@ -70,6 +84,7 @@ export function useDocumentMeta({
   canonicalPath,
   language,
   type = 'website',
+  alternates = EMPTY_ALTERNATES,
 }: DocumentMeta): void {
   useEffect(() => {
     document.title = title;
@@ -98,5 +113,6 @@ export function useDocumentMeta({
       document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en';
       setPropertyMeta('og:locale', language === 'pt' ? 'pt_BR' : 'en_US');
     }
-  }, [title, description, canonicalPath, language, type]);
+    setAlternates(alternates);
+  }, [title, description, canonicalPath, language, type, alternates]);
 }

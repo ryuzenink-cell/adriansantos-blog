@@ -27,7 +27,7 @@ function browserLanguage(): Language {
 export function getLanguagePreference(): LanguagePreference {
   const detected = browserLanguage();
   if (typeof window === 'undefined') {
-    return { filter: detected, interfaceLanguage: detected };
+    return { filter: 'all', interfaceLanguage: detected };
   }
 
   try {
@@ -37,7 +37,7 @@ export function getLanguagePreference(): LanguagePreference {
       ? savedFilter
       : isLanguage(legacyFilter)
         ? legacyFilter
-        : detected;
+        : 'all';
     const savedInterface = localStorage.getItem(INTERFACE_KEY);
     const interfaceLanguage = isLanguage(savedInterface)
       ? savedInterface
@@ -47,7 +47,7 @@ export function getLanguagePreference(): LanguagePreference {
 
     return { filter, interfaceLanguage };
   } catch {
-    return { filter: detected, interfaceLanguage: detected };
+    return { filter: 'all', interfaceLanguage: detected };
   }
 }
 

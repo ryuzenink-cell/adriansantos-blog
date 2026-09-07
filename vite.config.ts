@@ -53,7 +53,7 @@ export default defineConfig({
           /^\/admin/,
           /^\/sitemap\.xml$/,
           /^\/robots\.txt$/,
-          /^\/posts\//,
+          /^\/posts(?:\/|$)/,
         ],
         // Sem runtimeCaching para /api: chamadas sempre vão à rede.
         cleanupOutdatedCaches: true,

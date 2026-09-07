@@ -10,6 +10,7 @@ const COPY = {
     primary: 'Primary navigation',
     mobile: 'Mobile navigation',
     about: 'About',
+    articles: 'Articles',
     search: 'Search',
     searchPlaceholder: 'Search...',
     searchLabel: 'Search articles',
@@ -24,6 +25,7 @@ const COPY = {
     primary: 'Navegação principal',
     mobile: 'Navegação móvel',
     about: 'Sobre',
+    articles: 'Artigos',
     search: 'Busca',
     searchPlaceholder: 'Buscar...',
     searchLabel: 'Buscar artigos',
@@ -91,6 +93,9 @@ export function Header({ language }: { language: Language }) {
         </Link>
 
         <nav className="site-nav site-nav--desktop" aria-label={copy.primary}>
+          <Link to="/posts" className="site-nav__link" aria-current={currentPage('/posts')}>
+            {copy.articles}
+          </Link>
           <Link to="/about" className="site-nav__link" aria-current={currentPage('/about')}>
             {copy.about}
           </Link>
@@ -170,6 +175,9 @@ export function Header({ language }: { language: Language }) {
           </form>
           <Link to="/about" className="mobile-menu__link" aria-current={currentPage('/about')} onClick={closeMenu}>
             {copy.about}
+          </Link>
+          <Link to="/posts" className="mobile-menu__link" aria-current={currentPage('/posts')} onClick={closeMenu}>
+            {copy.articles}
           </Link>
           <Link to="/search" className="mobile-menu__link" aria-current={currentPage('/search')} onClick={closeMenu}>
             {copy.search}

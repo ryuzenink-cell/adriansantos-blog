@@ -29,10 +29,17 @@ import {
   stripHtml,
 } from './seo';
 import { slugify } from './slugify';
+import { getPostAlternates, getTranslatedPost } from './post-alternates';
 
 /** Marca o #root como já renderizado no servidor, para o main.tsx não montar o React por cima. */
 const SERVER_RENDER_ATTR = 'data-render-mode';
 const SERVER_RENDER_VALUE = 'server-post';
+
+export interface PostLink {
+  title: string;
+  slug: string;
+  language: string;
+}
 
 function renderTagsHtml(tags: string[]): string {
   if (tags.length === 0) return '';
@@ -75,7 +82,27 @@ function renderServerToc(headings: ServerHeading[], title: string): string {
     `</nav></aside>`;
 }
 
-function renderPostArticle(post: PostDTO): string {
+function renderRelatedPosts(posts: PostLink[], isPt: boolean): string {
+  if (posts.length === 0) return '';
+  const title = isPt ? 'Artigos relacionados' : 'Related articles';
+  const items = posts.map((post) => (
+    `<li class="archive__item"><a class="archive__link" href="/posts/${encodeURIComponent(post.slug)}">` +
+    `${escapeHtml(post.title)}</a></li>`
+  )).join('');
+  return `<section class="post__related"><h2>${escapeHtml(title)}</h2><ul class="archive__list">${items}</ul></section>`;
+}
+
+function renderTranslationLink(post: PostDTO, isPt: boolean): string {
+  const translated = getTranslatedPost(post.slug);
+  if (!translated) return '';
+  const label = isPt ? 'Read this article in English' : 'Leia este artigo em português';
+  return (
+    `<p class="post__translation"><a href="${escapeAttr(translated.url)}" hreflang="${translated.language}">` +
+    `${escapeHtml(label)}</a></p>`
+  );
+}
+
+function renderPostArticle(post: PostDTO, relatedPosts: PostLink[]): string {
   const isPt = post.language === 'pt';
   const backLabel = isPt ? 'Voltar' : 'Back';
   const tocTitle = isPt ? 'Nesta página' : 'On this page';
@@ -123,6 +150,7 @@ function renderPostArticle(post: PostDTO): string {
     `<header class="site-header"><div class="site-header__inner">` +
     `<a href="/" class="site-brand">${escapeHtml(SITE_NAME)}</a>` +
     `<nav class="site-nav site-nav--server" aria-label="Primary">` +
+    `<a href="/posts" class="site-nav__link">${isPt ? 'Artigos' : 'Articles'}</a>` +
     `<a href="/about" class="site-nav__link">About</a>` +
     `<a href="/search" class="site-nav__link">${isPt ? 'Busca' : 'Search'}</a>` +
     `</nav></div></header>` +
@@ -136,11 +164,13 @@ function renderPostArticle(post: PostDTO): string {
     renderTagsHtml(post.tags) +
     `</header>` +
     `<div class="prose post-content">${parsedContent.html}</div>` +
+    renderTranslationLink(post, isPt) +
+    renderRelatedPosts(relatedPosts, isPt) +
     `<footer class="post__footer">` +
     `<p class="post__footer-title">${escapeHtml(footerTitle)}</p>` +
     `<p class="post__footer-copy">${escapeHtml(footerCopy)}</p>` +
     `<nav class="post__footer-links" aria-label="${isPt ? 'Próximos passos' : 'Next steps'}">` +
-    `<a href="/">← ${escapeHtml(homeLabel)}</a>` +
+    `<a href="/posts">← ${escapeHtml(homeLabel)}</a>` +
     `<a href="/search">${escapeHtml(searchLabel)} →</a></nav>` +
     `</footer>` +
     `</article>` +
@@ -172,7 +202,9 @@ function buildJsonLd(post: PostDTO, canonical: string, description: string): Rec
 }
 
 function buildHeadExtras(post: PostDTO, canonical: string, description: string): string {
-  const parts: string[] = [];
+  const parts = getPostAlternates(post.slug).map((alternate) => (
+    `<link rel="alternate" hreflang="${alternate.language}" href="${escapeAttr(alternate.url)}">`
+  ));
   if (post.published_at) {
     parts.push(`<meta property="article:published_time" content="${escapeAttr(post.published_at)}">`);
   }
@@ -186,12 +218,16 @@ function buildHeadExtras(post: PostDTO, canonical: string, description: string):
 }
 
 /** Transforma o index.html compilado em uma página completa do post (SSR). */
-export function renderPostDocument(shell: Response, post: PostDTO): Response {
+export function renderPostDocument(
+  shell: Response,
+  post: PostDTO,
+  relatedPosts: PostLink[] = [],
+): Response {
   const canonical = postUrl(post.slug);
   const description = buildDescription(post);
   const fullTitle = `${post.title} | ${AUTHOR_NAME}`;
   const headExtras = buildHeadExtras(post, canonical, description);
-  const articleHtml = renderPostArticle(post);
+  const articleHtml = renderPostArticle(post, relatedPosts);
 
   const rewriter = new HTMLRewriter()
     .on('html', {

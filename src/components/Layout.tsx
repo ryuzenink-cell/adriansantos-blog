@@ -36,7 +36,8 @@ export function Layout({ children, sidebar, sidebarClassName = '', language }: L
       </div>
       <footer className="site-footer">
         <p>© {new Date().getFullYear()} Adrian Santos</p>
-        <nav className="site-footer__links" aria-label={isPt ? 'Links profissionais' : 'Professional links'}>
+        <nav className="site-footer__links" aria-label={isPt ? 'Links do site e profissionais' : 'Site and professional links'}>
+          <a href="/posts">{isPt ? 'Artigos' : 'Articles'}</a>
           <a
             href={PROFESSIONAL_GITHUB_URL}
             target="_blank"
