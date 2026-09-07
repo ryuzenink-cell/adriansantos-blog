@@ -97,6 +97,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     { loc: `${SITE}/`, lastmod: homeLastmod },
     { loc: `${SITE}/posts`, lastmod: homeLastmod },
     { loc: `${SITE}/about` },
+    { loc: `${SITE}/apps` },
+    { loc: `${SITE}/apps/pricing-calculator` },
   ];
 
   const publishedSlugs = new Set(posts.map((post) => post.slug));

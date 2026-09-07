@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutGrid } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { InstallAppButton } from './InstallAppButton';
 import { PROFESSIONAL_GITHUB_URL, YOROKOBI_STUDIO_URL } from '../utils/links';
@@ -11,6 +12,7 @@ const COPY = {
     mobile: 'Mobile navigation',
     about: 'About',
     articles: 'Articles',
+    apps: 'Apps',
     search: 'Search',
     searchPlaceholder: 'Search...',
     searchLabel: 'Search articles',
@@ -26,6 +28,7 @@ const COPY = {
     mobile: 'Navegação móvel',
     about: 'Sobre',
     articles: 'Artigos',
+    apps: 'Apps',
     search: 'Busca',
     searchPlaceholder: 'Buscar...',
     searchLabel: 'Buscar artigos',
@@ -93,6 +96,15 @@ export function Header({ language }: { language: Language }) {
         </Link>
 
         <nav className="site-nav site-nav--desktop" aria-label={copy.primary}>
+          <Link
+            to="/apps"
+            className="site-nav__link site-nav__link--icon"
+            aria-current={location.pathname.startsWith('/apps') ? 'page' : undefined}
+            aria-label={copy.apps}
+            title={copy.apps}
+          >
+            <LayoutGrid size={20} aria-hidden="true" />
+          </Link>
           <Link to="/posts" className="site-nav__link" aria-current={currentPage('/posts')}>
             {copy.articles}
           </Link>
@@ -178,6 +190,9 @@ export function Header({ language }: { language: Language }) {
           </Link>
           <Link to="/posts" className="mobile-menu__link" aria-current={currentPage('/posts')} onClick={closeMenu}>
             {copy.articles}
+          </Link>
+          <Link to="/apps" className="mobile-menu__link" aria-current={location.pathname.startsWith('/apps') ? 'page' : undefined} onClick={closeMenu}>
+            <LayoutGrid size={20} aria-hidden="true" /> {copy.apps}
           </Link>
           <Link to="/search" className="mobile-menu__link" aria-current={currentPage('/search')} onClick={closeMenu}>
             {copy.search}

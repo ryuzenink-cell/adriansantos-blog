@@ -27,6 +27,7 @@ interface PageOptions {
   canonicalPath: string;
   language: 'en' | 'pt-BR';
   body: string;
+  structuredData?: Record<string, unknown>;
 }
 
 export async function loadPublishedPosts(env: Env): Promise<ArchivePost[]> {
@@ -39,23 +40,27 @@ export async function loadPublishedPosts(env: Env): Promise<ArchivePost[]> {
   return results;
 }
 
-function renderHeader(): string {
+function renderHeader(language: 'pt' | 'en' = 'pt'): string {
+  const articles = language === 'en' ? 'Articles' : 'Artigos';
+  const about = language === 'en' ? 'About' : 'Sobre';
+  const search = language === 'en' ? 'Search' : 'Busca';
   return (
     `<header class="site-header"><div class="site-header__inner">` +
     `<a href="/" class="site-brand">${escapeHtml(SITE_NAME)}</a>` +
-    `<nav class="site-nav site-nav--server" aria-label="Navegação principal">` +
-    `<a href="/posts" class="site-nav__link">Artigos</a>` +
-    `<a href="/about" class="site-nav__link">Sobre</a>` +
-    `<a href="/search" class="site-nav__link">Busca</a>` +
+    `<nav class="site-nav site-nav--server" aria-label="${language === 'en' ? 'Primary navigation' : 'Navegação principal'}">` +
+    `<a href="/apps" class="site-nav__link">Apps</a>` +
+    `<a href="/posts" class="site-nav__link">${articles}</a>` +
+    `<a href="/about" class="site-nav__link">${about}</a>` +
+    `<a href="/search" class="site-nav__link">${search}</a>` +
     `</nav></div></header>`
   );
 }
 
-function renderFooter(): string {
+function renderFooter(language: 'pt' | 'en' = 'pt'): string {
   return (
     `<footer class="site-footer"><p>© ${new Date().getFullYear()} ${escapeHtml(AUTHOR_NAME)}</p>` +
-    `<nav class="site-footer__links" aria-label="Navegação do rodapé">` +
-    `<a href="/posts">Artigos</a><a href="/about">Sobre</a>` +
+    `<nav class="site-footer__links" aria-label="${language === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">` +
+    `<a href="/apps">Apps</a><a href="/posts">${language === 'en' ? 'Articles' : 'Artigos'}</a><a href="/about">${language === 'en' ? 'About' : 'Sobre'}</a>` +
     `</nav></footer>`
   );
 }
@@ -92,12 +97,12 @@ function renderArchive(posts: ArchivePost[], heading: string): string {
   );
 }
 
-function pageFrame(content: string): string {
+function pageFrame(content: string, language: 'pt' | 'en' = 'pt'): string {
   return (
-    `<div class="page"><a href="#main-content" class="skip-link">Pular para o conteúdo</a>` +
-    renderHeader() +
+    `<div class="page"><a href="#main-content" class="skip-link">${language === 'en' ? 'Skip to content' : 'Pular para o conteúdo'}</a>` +
+    renderHeader(language) +
     `<div class="page__body"><main id="main-content" class="page__main" tabindex="-1">${content}</main></div>` +
-    renderFooter() +
+    renderFooter(language) +
     `</div>`
   );
 }
@@ -136,6 +141,44 @@ export function renderAboutBody(): string {
   );
 }
 
+export function renderAppsBody(): string {
+  return pageFrame(
+    `<header class="apps-header"><p class="apps-header__eyebrow">Practical tools</p>` +
+    `<h1>Apps</h1><p>Small tools built to make everyday business decisions clearer.</p></header>` +
+    `<section class="apps-list" aria-label="Available apps"><article class="app-card">` +
+    `<div class="app-card__body"><p class="app-card__status">Available</p>` +
+    `<h2>Freelance Project Pricing Calculator</h2>` +
+    `<p>Estimate a sustainable project price from your income goal, costs, capacity, fees, and target margin.</p></div>` +
+    `<a href="/apps/pricing-calculator" class="app-card__link">Open calculator →</a>` +
+    `</article></section>`,
+    'en',
+  );
+}
+
+export function renderPricingCalculatorBody(): string {
+  return pageFrame(
+    `<article class="pricing-app"><a href="/apps" class="apps-back">← All apps</a>` +
+    `<header class="pricing-app__header"><p class="apps-header__eyebrow">Free calculator</p>` +
+    `<h1>Freelance Project Pricing Calculator</h1>` +
+    `<p>Find a sustainable price based on your business costs, available time, fees, and profit target.</p></header>` +
+    `<div class="pricing-workspace"><form class="pricing-form"><div class="pricing-panel__heading"><h2>Your numbers</h2></div>` +
+    `<div class="pricing-fields">` +
+    `<label class="pricing-field"><span>Desired monthly income</span><input type="number" value="5000"></label>` +
+    `<label class="pricing-field"><span>Monthly business expenses</span><input type="number" value="500"></label>` +
+    `<label class="pricing-field"><span>Billable hours per month</span><input type="number" value="80"></label>` +
+    `<label class="pricing-field"><span>Estimated project hours</span><input type="number" value="20"></label>` +
+    `<label class="pricing-field"><span>Fees and taxes (%)</span><input type="number" value="5"></label>` +
+    `<label class="pricing-field"><span>Target profit margin (%)</span><input type="number" value="20"></label>` +
+    `</div></form><section class="pricing-results"><p class="pricing-results__label">Recommended project price</p>` +
+    `<p class="pricing-results__total">$1,809.21</p><p class="pricing-results__note">USD · before any project-specific costs</p></section></div>` +
+    `<aside class="pricing-toolkit"><div><p class="pricing-toolkit__eyebrow">Go beyond the cost formula</p>` +
+    `<h2>Build a complete pricing strategy</h2><p>Compare market benchmarks, customer value, break-even, and Safe, Target, and Premium scenarios.</p></div>` +
+    `<a href="https://adriansantosbfx.gumroad.com/l/pricing-toolkit?utm_source=adriansantos_blog&amp;utm_medium=pricing_calculator&amp;utm_campaign=pricing_toolkit" class="btn btn--primary">Get the Pricing Toolkit ↗</a></aside>` +
+    `</article>`,
+    'en',
+  );
+}
+
 export async function renderSitePage(
   env: Env,
   request: Request,
@@ -145,7 +188,17 @@ export async function renderSitePage(
   if (!shell.ok) throw new Error('Unable to load the application shell.');
 
   const canonical = `${SITE_URL}${options.canonicalPath}`;
+  const structuredData = options.structuredData
+    ? JSON.stringify(options.structuredData).replace(/</g, '\\u003c')
+    : null;
   const rewriter = new HTMLRewriter()
+    .on('head', {
+      element(el) {
+        if (structuredData) {
+          el.append(`<script type="application/ld+json">${structuredData}</script>`, { html: true });
+        }
+      },
+    })
     .on('html', {
       element(el) {
         el.setAttribute('lang', options.language);

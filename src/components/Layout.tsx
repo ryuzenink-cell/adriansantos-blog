@@ -9,6 +9,7 @@ interface LayoutProps {
   /** Conteúdo opcional da coluna lateral direita (ex.: sumário). */
   sidebar?: ReactNode;
   sidebarClassName?: string;
+  mainClassName?: string;
   language?: Language;
 }
 
@@ -16,7 +17,7 @@ interface LayoutProps {
  * Layout público: header fixo no topo, conteúdo central com largura máxima
  * e uma sidebar opcional à direita (visível só no desktop).
  */
-export function Layout({ children, sidebar, sidebarClassName = '', language }: LayoutProps) {
+export function Layout({ children, sidebar, sidebarClassName = '', mainClassName = '', language }: LayoutProps) {
   const resolvedLanguage = language ?? getLanguagePreference().interfaceLanguage;
   const isPt = resolvedLanguage === 'pt';
 
@@ -27,7 +28,7 @@ export function Layout({ children, sidebar, sidebarClassName = '', language }: L
       </a>
       <Header language={resolvedLanguage} />
       <div className={`page__body${sidebar ? ' page__body--with-sidebar' : ''}`}>
-        <main id="main-content" className="page__main" tabIndex={-1}>{children}</main>
+        <main id="main-content" className={`page__main${mainClassName ? ` ${mainClassName}` : ''}`} tabIndex={-1}>{children}</main>
         {sidebar && (
           <aside className={`page__sidebar${sidebarClassName ? ` ${sidebarClassName}` : ''}`}>
             {sidebar}
@@ -37,6 +38,7 @@ export function Layout({ children, sidebar, sidebarClassName = '', language }: L
       <footer className="site-footer">
         <p>© {new Date().getFullYear()} Adrian Santos</p>
         <nav className="site-footer__links" aria-label={isPt ? 'Links do site e profissionais' : 'Site and professional links'}>
+          <a href="/apps">Apps</a>
           <a href="/posts">{isPt ? 'Artigos' : 'Articles'}</a>
           <a
             href={PROFESSIONAL_GITHUB_URL}

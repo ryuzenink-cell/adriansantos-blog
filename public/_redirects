@@ -1,7 +1,7 @@
 # Cloudflare Pages — regras explícitas de fallback da SPA.
 #
 # /api/*       -> tratado pelas Pages Functions (functions/api/**), nunca cai aqui.
-# /, /about, /posts e /posts/:slug são tratados por Pages Functions (SSR),
+# /, /about, /posts, /posts/:slug e /apps/* são tratados por Pages Functions (SSR),
 # então também nunca caem aqui.
 #
 # O rewrite aponta para "/" (não "/index.html"): o Cloudflare Pages normaliza

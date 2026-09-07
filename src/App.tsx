@@ -7,6 +7,8 @@ import { RouteAnalytics } from './components/RouteAnalytics';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
 import { Articles } from './pages/Articles';
+import { Apps } from './pages/Apps';
+import { PricingCalculator } from './pages/PricingCalculator';
 import { Search } from './pages/Search';
 import { PostPage } from './pages/PostPage';
 
@@ -40,6 +42,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/posts" element={<Articles />} />
+        <Route path="/apps" element={<Apps />} />
+        <Route path="/apps/pricing-calculator" element={<PricingCalculator />} />
         <Route path="/search" element={<Search />} />
         <Route path="/posts/:slug" element={<PostPage />} />
 
