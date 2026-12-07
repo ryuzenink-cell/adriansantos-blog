@@ -5,6 +5,7 @@ import {
   generateToken,
   sha256Hex,
   buildSessionCookie,
+  buildAdminHintCookie,
   sessionExpiryIso,
 } from '../../_lib/auth';
 
@@ -69,11 +70,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
       .bind(new Date().toISOString(), user.id)
       .run();
 
-    return json(
+    const response = json(
       { id: user.id, username: user.username, role: user.role },
       200,
       { 'Set-Cookie': buildSessionCookie(request, token) },
     );
+    response.headers.append('Set-Cookie', buildAdminHintCookie(request));
+    return response;
   } catch (e) {
     return error('Login failed.', 500);
   }

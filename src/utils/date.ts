@@ -42,6 +42,29 @@ export function toDateInputValue(iso: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Formato local YYYY-MM-DDTHH:mm para <input type="datetime-local">. */
+export function toDateTimeInputValue(iso: string): string {
+  const d = parse(iso);
+  if (!d) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Data e hora curtas no fuso local, ex.: "10/12/2026 09:00". */
+export function formatShortDateTime(iso: string): string {
+  const d = parse(iso);
+  if (!d) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Post publicado mas com data futura = agendado. */
+export function isScheduled(post: { status: string; published_at: string }): boolean {
+  if (post.status !== 'published') return false;
+  const d = parse(post.published_at);
+  return Boolean(d && d.getTime() > Date.now());
+}
+
 /** Data/hora atual em ISO (usada como created_at/updated_at). */
 export function nowIso(): string {
   return new Date().toISOString();

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { AdminLayout } from '../../components/AdminLayout';
 import { usePosts } from '../../hooks/usePosts';
+import { isScheduled } from '../../utils/date';
 
 /** Dashboard: contadores resumidos + atalho para criar post. */
 export function AdminDashboard() {
@@ -9,9 +10,10 @@ export function AdminDashboard() {
 
   const stats = useMemo(() => {
     const total = posts.length;
-    const published = posts.filter((p) => p.status === 'published').length;
-    const drafts = total - published;
-    return { total, published, drafts };
+    const scheduled = posts.filter((p) => isScheduled(p)).length;
+    const published = posts.filter((p) => p.status === 'published').length - scheduled;
+    const drafts = total - published - scheduled;
+    return { total, published, scheduled, drafts };
   }, [posts]);
 
   return (
@@ -35,6 +37,10 @@ export function AdminDashboard() {
             <div className="stat">
               <span className="stat__value">{stats.published}</span>
               <span className="stat__label">Published</span>
+            </div>
+            <div className="stat">
+              <span className="stat__value">{stats.scheduled}</span>
+              <span className="stat__label">Scheduled</span>
             </div>
             <div className="stat">
               <span className="stat__value">{stats.drafts}</span>

@@ -85,6 +85,25 @@ export function buildClearCookie(request: Request): string {
   return `${SESSION_COOKIE}=; HttpOnly;${secure} SameSite=Lax; Path=/; Max-Age=0`;
 }
 
+/**
+ * Cookie "dica" NÃO-HttpOnly e sem valor de segurança: só avisa o JS das
+ * páginas públicas que vale a pena perguntar a /api/auth/me se há sessão
+ * (para mostrar o botão "Editar"). Visitantes comuns não têm o cookie e,
+ * portanto, não disparam nenhuma requisição extra. A checagem real continua
+ * sendo a sessão HttpOnly validada no servidor.
+ */
+export const ADMIN_HINT_COOKIE = 'as_admin';
+
+export function buildAdminHintCookie(request: Request): string {
+  const secure = new URL(request.url).protocol === 'https:' ? ' Secure;' : '';
+  return `${ADMIN_HINT_COOKIE}=1;${secure} SameSite=Lax; Path=/; Max-Age=${SESSION_TTL_SECONDS}`;
+}
+
+export function buildClearAdminHintCookie(request: Request): string {
+  const secure = new URL(request.url).protocol === 'https:' ? ' Secure;' : '';
+  return `${ADMIN_HINT_COOKIE}=;${secure} SameSite=Lax; Path=/; Max-Age=0`;
+}
+
 export function sessionExpiryIso(): string {
   return new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
 }

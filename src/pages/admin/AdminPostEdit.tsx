@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from 'react-router';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PostForm } from '../../components/PostForm';
 import { api } from '../../services/api';
+import { isScheduled } from '../../utils/date';
 import type { Post, PostDraft } from '../../types';
 
 /** Edição de post existente: /admin/posts/edit/:id */
@@ -34,8 +35,8 @@ export function AdminPostEdit() {
     setBusy(true);
     setError(null);
     try {
-      await api.updatePost(postId, draft);
-      navigate('/admin/posts');
+      const saved = await api.updatePost(postId, draft);
+      navigate('/admin/posts', { state: { saved, action: 'updated' } });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to update post.');
     } finally {
@@ -48,6 +49,11 @@ export function AdminPostEdit() {
       <div className="admin-page">
         <div className="admin-page__head">
           <h1>Edit post</h1>
+          {post && post.status === 'published' && !isScheduled(post) && (
+            <a href={`/posts/${post.slug}`} className="btn btn--ghost" target="_blank" rel="noopener">
+              View post ↗
+            </a>
+          )}
         </div>
 
         {loading ? (

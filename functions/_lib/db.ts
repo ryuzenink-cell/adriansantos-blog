@@ -37,6 +37,30 @@ export interface PostDTO {
   tags: string[];
 }
 
+/** "Agora" no mesmo formato ISO (UTC, com Z) que gravamos em published_at. */
+export const NOW_ISO_SQL = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+
+/**
+ * Condição SQL de "post visível ao público": publicado E com data de
+ * publicação já alcançada. Posts publicados com data futura ficam agendados
+ * e só aparecem quando a data chega (sem precisar de deploy nem cron).
+ */
+export function publicPostFilter(alias = ''): string {
+  const p = alias ? `${alias}.` : '';
+  return (
+    `${p}status = 'published' AND ` +
+    `(${p}published_at IS NULL OR ${p}published_at = '' OR ${p}published_at <= ${NOW_ISO_SQL})`
+  );
+}
+
+/** Normaliza uma data recebida para ISO UTC (ou null se vazia/inválida). */
+export function normalizeIsoDate(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  const date = new Date(trimmed);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 /** Converte uma linha do D1 em DTO, normalizando nulos. */
 export function toPostDTO(row: PostRow, tags: string[] = []): PostDTO {
   return {

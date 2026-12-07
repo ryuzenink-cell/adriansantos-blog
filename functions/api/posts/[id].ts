@@ -1,5 +1,5 @@
 import type { Env, PostRow } from '../../_lib/db';
-import { toPostDTO } from '../../_lib/db';
+import { normalizeIsoDate, toPostDTO } from '../../_lib/db';
 import { json, error, readJson } from '../../_lib/http';
 import { sanitizeHtml } from '../../_lib/sanitize';
 import { slugify, ensureUniqueSlug } from '../../_lib/slugify';
@@ -66,13 +66,15 @@ export const onRequestPut: PagesFunction<Env> = async ({ env, request, params })
   const slug = await ensureUniqueSlug(env, baseSlug, id);
 
   // Se publicar e não houver data, usa agora (preserva data já existente).
-  let published_at: string | null = body.published_at?.trim() || existing.published_at;
+  let published_at: string | null = normalizeIsoDate(body.published_at) || existing.published_at;
   if (status === 'published' && !published_at) {
     published_at = new Date().toISOString();
   }
   if (status === 'draft') {
     // Mantém published_at do payload se enviado; senão preserva o anterior.
-    published_at = body.published_at?.trim() ?? existing.published_at;
+    published_at = body.published_at === undefined
+      ? existing.published_at
+      : normalizeIsoDate(body.published_at);
   }
 
   const now = new Date().toISOString();

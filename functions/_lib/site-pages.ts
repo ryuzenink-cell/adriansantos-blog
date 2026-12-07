@@ -1,4 +1,5 @@
 import type { Env } from './db';
+import { publicPostFilter } from './db';
 import { fetchIndexShell } from './pages-shell';
 import {
   AUTHOR_NAME,
@@ -34,7 +35,7 @@ export async function loadPublishedPosts(env: Env): Promise<ArchivePost[]> {
   const { results } = await env.DB.prepare(
     `SELECT id, title, slug, excerpt, language, published_at, created_at
        FROM posts
-      WHERE status = 'published'
+      WHERE ${publicPostFilter()}
       ORDER BY COALESCE(published_at, created_at) DESC`,
   ).all<ArchivePost>();
   return results;

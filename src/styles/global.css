@@ -1612,6 +1612,67 @@ button {
   background: #1d3a26;
   color: #87d9a0;
 }
+.badge--scheduled {
+  background: #e3ecff;
+  color: #1a4fb5;
+}
+:root[data-theme='dark'] .badge--scheduled {
+  background: #1e2c4a;
+  color: #9cc2ff;
+}
+
+/* Aviso após salvar/publicar no admin. */
+.admin-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  font-size: 0.92rem;
+}
+.admin-notice a {
+  font-weight: 600;
+}
+.admin-notice__close {
+  margin-left: auto;
+  padding: 0 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.field__hint--scheduled {
+  color: var(--link);
+}
+
+/* Botão "Editar post" visível só para o admin logado, nas páginas públicas. */
+.admin-edit-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.admin-edit-fab:hover {
+  color: var(--surface);
+  text-decoration: none;
+  opacity: 0.9;
+}
+.admin-edit-fab[hidden] {
+  display: none;
+}
 
 .link-btn {
   background: none;

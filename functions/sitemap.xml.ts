@@ -1,4 +1,5 @@
 import type { Env } from './_lib/db';
+import { publicPostFilter } from './_lib/db';
 import { getPostAlternates } from './_lib/post-alternates';
 import { postUrl } from './_lib/seo';
 
@@ -73,7 +74,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     const { results } = await env.DB.prepare(
       `SELECT slug, language, updated_at, published_at, created_at
          FROM posts
-        WHERE status = 'published'
+        WHERE ${publicPostFilter()}
         ORDER BY COALESCE(published_at, created_at) DESC`,
     ).all<SitemapRow>();
     posts = results;

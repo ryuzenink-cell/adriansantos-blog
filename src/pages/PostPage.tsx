@@ -5,6 +5,7 @@ import { PostContent } from '../components/PostContent';
 import { TableOfContents } from '../components/TableOfContents';
 import { api, ApiError } from '../services/api';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { useAuth } from '../hooks/useAuth';
 import { parseContent } from '../utils/toc';
 import { formatLongDate } from '../utils/date';
 import { datesDiffer, estimateReadingMinutes } from '../utils/reading';
@@ -18,6 +19,7 @@ export function PostPage() {
   const [allPosts, setAllPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     if (!slug) return;
@@ -170,6 +172,11 @@ export function PostPage() {
           </nav>
         </footer>
       </article>
+      {user && (
+        <Link to={`/admin/posts/edit/${post.id}`} className="admin-edit-fab">
+          ✎ Editar post
+        </Link>
+      )}
     </Layout>
   );
 }

@@ -15,8 +15,8 @@ export function AdminPostNew() {
     setBusy(true);
     setError(null);
     try {
-      await api.createPost(draft);
-      navigate('/admin/posts');
+      const saved = await api.createPost(draft);
+      navigate('/admin/posts', { state: { saved, action: 'created' } });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to create post.');
     } finally {

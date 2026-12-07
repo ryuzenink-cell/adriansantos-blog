@@ -1,12 +1,50 @@
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { AdminLayout } from '../../components/AdminLayout';
 import { usePosts } from '../../hooks/usePosts';
-import { toDateInputValue } from '../../utils/date';
+import { formatShortDateTime, isScheduled } from '../../utils/date';
 import type { Post } from '../../types';
 
-/** Lista de posts com ações: editar, publicar/despublicar, excluir. */
+interface SavedState {
+  saved: Post;
+  action: 'created' | 'updated';
+}
+
+/** Aviso exibido após salvar/publicar, com link para o post no blog. */
+function SavedNotice({ notice, onDismiss }: { notice: SavedState; onDismiss: () => void }) {
+  const { saved, action } = notice;
+  const verb = action === 'created' ? 'created' : 'updated';
+  let message: string;
+  if (saved.status !== 'published') {
+    message = `Draft "${saved.title}" ${verb}.`;
+  } else if (isScheduled(saved)) {
+    message = `"${saved.title}" is scheduled for ${formatShortDateTime(saved.published_at)}.`;
+  } else {
+    message = action === 'created' ? `"${saved.title}" is live.` : `"${saved.title}" updated.`;
+  }
+
+  return (
+    <div className="admin-notice" role="status">
+      <span>{message}</span>
+      {saved.status === 'published' && !isScheduled(saved) && (
+        <a href={`/posts/${saved.slug}`} target="_blank" rel="noopener">
+          View post ↗
+        </a>
+      )}
+      <button type="button" className="admin-notice__close" onClick={onDismiss} aria-label="Dismiss">
+        ×
+      </button>
+    </div>
+  );
+}
+
+/** Lista de posts com ações: ver, editar, publicar/despublicar, excluir. */
 export function AdminPosts() {
   const { posts, loading, error, deletePost, togglePublish } = usePosts();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const notice = (location.state as SavedState | null) ?? null;
+
+  const dismissNotice = () => navigate(location.pathname, { replace: true, state: null });
 
   const handleDelete = (post: Post) => {
     // Confirmação antes de excluir.
@@ -26,6 +64,8 @@ export function AdminPosts() {
             + New post
           </Link>
         </div>
+
+        {notice?.saved && <SavedNotice notice={notice} onDismiss={dismissNotice} />}
 
         {error && <p className="form-error">{error}</p>}
 
@@ -53,10 +93,19 @@ export function AdminPosts() {
                     <td><code>{post.slug}</code></td>
                     <td>{post.language.toUpperCase()}</td>
                     <td>
-                      <span className={`badge badge--${post.status}`}>{post.status}</span>
+                      {isScheduled(post) ? (
+                        <span className="badge badge--scheduled">scheduled</span>
+                      ) : (
+                        <span className={`badge badge--${post.status}`}>{post.status}</span>
+                      )}
                     </td>
-                    <td>{post.published_at ? toDateInputValue(post.published_at) : '—'}</td>
+                    <td>{post.published_at ? formatShortDateTime(post.published_at) : '—'}</td>
                     <td className="table__actions">
+                      {post.status === 'published' && !isScheduled(post) && (
+                        <a href={`/posts/${post.slug}`} className="link-btn" target="_blank" rel="noopener">
+                          View ↗
+                        </a>
+                      )}
                       <Link to={`/admin/posts/edit/${post.id}`} className="link-btn">
                         Edit
                       </Link>

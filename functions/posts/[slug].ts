@@ -10,7 +10,7 @@
 // ============================================================================
 
 import type { Env, PostRow } from '../_lib/db';
-import { toPostDTO } from '../_lib/db';
+import { publicPostFilter, toPostDTO } from '../_lib/db';
 import { fetchIndexShell } from '../_lib/pages-shell';
 import { getPostTags } from '../_lib/tags';
 import {
@@ -66,7 +66,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
       `SELECT id, title, slug, excerpt, content_html, language, status,
               published_at, created_at, updated_at
          FROM posts
-        WHERE slug = ? AND status = 'published'`,
+        WHERE slug = ? AND ${publicPostFilter()}`,
     )
       .bind(slug)
       .first<PostRow>();
@@ -94,7 +94,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
                  JOIN post_tags source_tags ON source_tags.tag_id = candidate_tags.tag_id
                 WHERE candidate_tags.post_id = p.id AND source_tags.post_id = ?) AS shared_tags
          FROM posts p
-        WHERE p.status = 'published' AND p.id <> ? AND p.language = ?
+        WHERE ${publicPostFilter('p')} AND p.id <> ? AND p.language = ?
         ORDER BY shared_tags DESC, COALESCE(p.published_at, p.created_at) DESC
         LIMIT 3`,
     )

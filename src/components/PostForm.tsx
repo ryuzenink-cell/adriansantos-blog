@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Post, PostDraft, Language, PostStatus } from '../types';
 import { RichTextEditor } from './RichTextEditor';
 import { slugify } from '../utils/slugify';
-import { toDateInputValue, formatLongDate } from '../utils/date';
+import { toDateTimeInputValue, formatLongDate, formatShortDateTime } from '../utils/date';
 import { sanitizeHtml } from '../utils/sanitize';
 
 interface PostFormProps {
@@ -32,11 +32,13 @@ export function PostForm({ mode, initial, busy, error, onSubmit, onBack }: PostF
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? '');
   const [language, setLanguage] = useState<Language>(initial?.language ?? 'en');
   const [status, setStatus] = useState<PostStatus>(initial?.status ?? 'draft');
-  const [publishedAt, setPublishedAt] = useState(toDateInputValue(initial?.published_at ?? ''));
+  const [publishedAt, setPublishedAt] = useState(toDateTimeInputValue(initial?.published_at ?? ''));
   const [tags, setTags] = useState((initial?.tags ?? []).join(', '));
   const [contentHtml, setContentHtml] = useState(initial?.content_html ?? '');
   const [localError, setLocalError] = useState('');
   const [showPreview, setShowPreview] = useState(false);
+
+  const isFutureDate = Boolean(publishedAt) && new Date(publishedAt).getTime() > Date.now();
 
   const onTitleChange = (value: string) => {
     setTitle(value);
@@ -59,7 +61,7 @@ export function PostForm({ mode, initial, busy, error, onSubmit, onBack }: PostF
     const finalStatus = statusOverride ?? status;
     let published_at = '';
     if (publishedAt) {
-      published_at = new Date(`${publishedAt}T00:00:00`).toISOString();
+      published_at = new Date(publishedAt).toISOString();
     } else if (finalStatus === 'published') {
       published_at = new Date().toISOString();
     }
@@ -140,7 +142,13 @@ export function PostForm({ mode, initial, busy, error, onSubmit, onBack }: PostF
         </div>
         <div className="field">
           <label htmlFor="published_at">Published at</label>
-          <input id="published_at" type="date" value={publishedAt} onChange={(e) => setPublishedAt(e.target.value)} />
+          <input id="published_at" type="datetime-local" value={publishedAt} onChange={(e) => setPublishedAt(e.target.value)} />
+          {isFutureDate && (
+            <small className="field__hint field__hint--scheduled">
+              Future date: once published, this post goes live on{' '}
+              {formatShortDateTime(new Date(publishedAt).toISOString())}.
+            </small>
+          )}
         </div>
       </div>
 
@@ -161,7 +169,7 @@ export function PostForm({ mode, initial, busy, error, onSubmit, onBack }: PostF
               Save draft
             </button>
             <button type="button" className="btn btn--primary" disabled={busy} onClick={() => submit('published')}>
-              Publish
+              {isFutureDate ? 'Schedule' : 'Publish'}
             </button>
           </>
         ) : (
@@ -187,7 +195,7 @@ export function PostForm({ mode, initial, busy, error, onSubmit, onBack }: PostF
             <article className="preview-modal__body">
               <h1 className="post__title">{title || 'Untitled'}</h1>
               <div className="post__meta">
-                <span>{formatLongDate(publishedAt ? `${publishedAt}T00:00:00` : new Date().toISOString(), language)}</span>
+                <span>{formatLongDate(publishedAt ? new Date(publishedAt).toISOString() : new Date().toISOString(), language)}</span>
                 <span className="post__lang">{language.toUpperCase()}</span>
               </div>
               <div className="prose" dangerouslySetInnerHTML={{ __html: sanitizeHtml(contentHtml) }} />

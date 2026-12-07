@@ -1,5 +1,5 @@
 import type { Env, PostRow } from '../../_lib/db';
-import { toPostDTO } from '../../_lib/db';
+import { normalizeIsoDate, toPostDTO } from '../../_lib/db';
 import { json, error, readJson } from '../../_lib/http';
 import { sanitizeHtml } from '../../_lib/sanitize';
 import { slugify, ensureUniqueSlug } from '../../_lib/slugify';
@@ -50,7 +50,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   const slug = await ensureUniqueSlug(env, baseSlug);
 
   // published_at: respeita o enviado; se publicar sem data, usa agora.
-  let published_at: string | null = body.published_at?.trim() || null;
+  let published_at: string | null = normalizeIsoDate(body.published_at);
   if (status === 'published' && !published_at) {
     published_at = new Date().toISOString();
   }

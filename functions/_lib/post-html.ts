@@ -181,7 +181,26 @@ function renderPostArticle(post: PostDTO, relatedPosts: PostLink[]): string {
     `<a href="${escapeAttr(PROFESSIONAL_GITHUB_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(githubLabel)}">GitHub <span aria-hidden="true">↗</span></a>` +
     `<a href="${escapeAttr(KARDIO_URL)}" class="site-footer__kardio" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(kardioLabel)}">${KARDIO_ICON_SVG} Kardio</a>` +
     `</nav></footer>` +
+    renderAdminEditLink(post) +
     `</div>`
+  );
+}
+
+/**
+ * Botão "Editar" (oculto por padrão). O script só consulta /api/auth/me se o
+ * navegador tiver o cookie-dica do admin; se a sessão for válida, mostra o
+ * botão apontando para o editor deste post. Visitantes nunca o veem.
+ */
+function renderAdminEditLink(post: PostDTO): string {
+  const href = `/admin/posts/edit/${encodeURIComponent(String(post.id))}`;
+  return (
+    `<a id="admin-edit-link" class="admin-edit-fab" href="${escapeAttr(href)}" hidden>✎ Editar post</a>` +
+    `<script>(function(){` +
+    `if(!document.cookie.split('; ').some(function(c){return c==='as_admin=1';}))return;` +
+    `fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){` +
+    `if(r.ok){var l=document.getElementById('admin-edit-link');if(l)l.hidden=false;}` +
+    `}).catch(function(){});` +
+    `})();</script>`
   );
 }
 

@@ -1,5 +1,5 @@
 import type { Env, PostRow } from '../../_lib/db';
-import { toPostDTO } from '../../_lib/db';
+import { publicPostFilter, toPostDTO } from '../../_lib/db';
 import { json, error } from '../../_lib/http';
 import { getPostTags } from '../../_lib/tags';
 
@@ -14,7 +14,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
       `SELECT id, title, slug, excerpt, content_html, language, status,
               published_at, created_at, updated_at
          FROM posts
-        WHERE slug = ? AND status = 'published'`,
+        WHERE slug = ? AND ${publicPostFilter()}`,
     )
       .bind(slug)
       .first<PostRow>();
