@@ -9,7 +9,11 @@ export const AUTHOR_NAME = 'Adrian Santos';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
 export const DEFAULT_OG_IMAGE_ALT = 'Adrian Santos, Software Engineering, adriansantos.blog.';
 export const PROFESSIONAL_GITHUB_URL = 'https://github.com/AdrianSantosBFX';
-export const YOROKOBI_STUDIO_URL = 'https://www.yorokobistudio.com/';
+export const KARDIO_URL = 'https://kardio.work/';
+/** Ícone do Kardio (Kanban) para HTML renderizado no servidor. */
+export const KARDIO_ICON_SVG =
+  '<svg class="kardio-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 7.5v7"/><path d="M12 7.5v4"/><path d="M16 7.5v9"/></svg>';
 export const DEFAULT_DESCRIPTION =
   'Technical articles by Adrian Santos on software engineering, study, career, and projects.';
 

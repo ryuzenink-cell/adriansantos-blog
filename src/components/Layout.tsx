@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Header } from './Header';
 import { getLanguagePreference } from '../utils/languagePreference';
-import { PROFESSIONAL_GITHUB_URL, YOROKOBI_STUDIO_URL } from '../utils/links';
+import { KardioIcon } from './KardioIcon';
+import { KARDIO_URL, PROFESSIONAL_GITHUB_URL } from '../utils/links';
 import type { Language } from '../types';
 
 interface LayoutProps {
@@ -49,12 +50,13 @@ export function Layout({ children, sidebar, sidebarClassName = '', mainClassName
             GitHub <span aria-hidden="true">↗</span>
           </a>
           <a
-            href={YOROKOBI_STUDIO_URL}
+            href={KARDIO_URL}
+            className="site-footer__kardio"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={isPt ? 'Yorokobi Studio (abre em uma nova aba)' : 'Yorokobi Studio (opens in a new tab)'}
+            aria-label={isPt ? 'Kardio, Kanban com metas (abre em uma nova aba)' : 'Kardio, goal-based Kanban (opens in a new tab)'}
           >
-            Yorokobi Studio <span aria-hidden="true">↗</span>
+            <KardioIcon size={15} /> Kardio
           </a>
         </nav>
       </footer>

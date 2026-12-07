@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutGrid } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { InstallAppButton } from './InstallAppButton';
-import { PROFESSIONAL_GITHUB_URL, YOROKOBI_STUDIO_URL } from '../utils/links';
+import { KardioIcon } from './KardioIcon';
+import { KARDIO_URL, PROFESSIONAL_GITHUB_URL } from '../utils/links';
 import type { Language } from '../types';
 
 const COPY = {
@@ -17,7 +18,7 @@ const COPY = {
     searchPlaceholder: 'Search...',
     searchLabel: 'Search articles',
     github: 'Adrian Santos professional GitHub profile (opens in a new tab)',
-    studio: 'Yorokobi Studio (opens in a new tab)',
+    kardio: 'Kardio, goal-based Kanban by Adrian Santos (opens in a new tab)',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     install: 'Install app',
@@ -33,7 +34,7 @@ const COPY = {
     searchPlaceholder: 'Buscar...',
     searchLabel: 'Buscar artigos',
     github: 'GitHub profissional de Adrian Santos (abre em uma nova aba)',
-    studio: 'Yorokobi Studio (abre em uma nova aba)',
+    kardio: 'Kardio, Kanban com metas de Adrian Santos (abre em uma nova aba)',
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
     install: 'Instalar app',
@@ -112,14 +113,14 @@ export function Header({ language }: { language: Language }) {
             {copy.about}
           </Link>
           <a
-            href={YOROKOBI_STUDIO_URL}
-            className="site-nav__link site-nav__link--studio"
+            href={KARDIO_URL}
+            className="site-nav__link kardio-link"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={copy.studio}
-            title="Yorokobi Studio"
+            aria-label={copy.kardio}
+            title="Kardio"
           >
-            Yorokobi <span className="external-mark" aria-hidden="true">↗</span>
+            <KardioIcon size={16} /> Kardio
           </a>
           <a
             href={PROFESSIONAL_GITHUB_URL}
@@ -198,14 +199,14 @@ export function Header({ language }: { language: Language }) {
             {copy.search}
           </Link>
           <a
-            href={YOROKOBI_STUDIO_URL}
-            className="mobile-menu__link"
+            href={KARDIO_URL}
+            className="mobile-menu__link mobile-menu__link--kardio"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={copy.studio}
+            aria-label={copy.kardio}
             onClick={closeMenu}
           >
-            Yorokobi Studio <span className="external-mark" aria-hidden="true">↗</span>
+            <KardioIcon size={20} /> Kardio <span className="external-mark" aria-hidden="true">↗</span>
           </a>
           <a
             href={PROFESSIONAL_GITHUB_URL}

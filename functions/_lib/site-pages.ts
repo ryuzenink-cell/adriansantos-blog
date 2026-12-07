@@ -107,14 +107,41 @@ function pageFrame(content: string, language: 'pt' | 'en' = 'pt'): string {
   );
 }
 
+const HOME_PER_PAGE = 10;
+
+function renderLatest(posts: ArchivePost[]): string {
+  const latest = posts.slice(0, HOME_PER_PAGE);
+  const items = latest.map((post) => {
+    const date = post.published_at || post.created_at;
+    const lang = post.language === 'en' ? 'en' : 'pt';
+    const displayDate = formatDisplayDate(date, lang);
+    return (
+      `<article class="latest-article">` +
+      `<div class="latest-article__meta">` +
+      (displayDate ? `<time datetime="${escapeAttr(date)}">${escapeHtml(displayDate)}</time>` : '') +
+      `<span class="post__lang">${escapeHtml(post.language.toUpperCase())}</span></div>` +
+      `<h3 class="latest-article__title"><a href="/posts/${encodeURIComponent(post.slug)}">${escapeHtml(post.title)}</a></h3>` +
+      (post.excerpt ? `<p class="latest-article__excerpt">${escapeHtml(post.excerpt)}</p>` : '') +
+      `</article>`
+    );
+  }).join('');
+  const more = posts.length > HOME_PER_PAGE
+    ? `<nav class="pagination"><a class="pagination__button" href="/posts">Ver todos os artigos →</a></nav>`
+    : '';
+  return (
+    `<section class="home-section home-section--first" aria-labelledby="server-articles-title">` +
+    `<div class="section-heading"><h2 id="server-articles-title">Artigos</h2><span>${posts.length}</span></div>` +
+    (latest.length > 0
+      ? `<div class="latest-list">${items}</div>${more}`
+      : '<p class="archive__empty">Nenhum artigo publicado.</p>') +
+    `</section>`
+  );
+}
+
 export function renderHomeBody(posts: ArchivePost[]): string {
   return pageFrame(
-    `<section class="home-intro" aria-labelledby="server-home-title">` +
-    `<p class="home-intro__eyebrow">Engenharia de Software</p>` +
-    `<h1 id="server-home-title" class="home-title">Adrian Santos</h1>` +
-    `<p class="home-intro__description">Artigos técnicos sobre software, estudos, carreira e projetos.</p>` +
-    `</section>` +
-    renderArchive(posts, 'Todos os artigos'),
+    `<h1 class="visually-hidden">Adrian Santos — ${escapeHtml(SITE_NAME)}</h1>` +
+    renderLatest(posts),
   );
 }
 

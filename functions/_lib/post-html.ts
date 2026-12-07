@@ -15,7 +15,8 @@ import {
   DEFAULT_OG_IMAGE_ALT,
   PROFESSIONAL_GITHUB_URL,
   SITE_NAME,
-  YOROKOBI_STUDIO_URL,
+  KARDIO_ICON_SVG,
+  KARDIO_URL,
   buildDescription,
   datesDiffer,
   estimateReadingMinutes,
@@ -140,9 +141,9 @@ function renderPostArticle(post: PostDTO, relatedPosts: PostLink[]): string {
   const githubLabel = isPt
     ? 'GitHub profissional de Adrian Santos (abre em uma nova aba)'
     : 'Adrian Santos professional GitHub profile (opens in a new tab)';
-  const studioLabel = isPt
-    ? 'Yorokobi Studio (abre em uma nova aba)'
-    : 'Yorokobi Studio (opens in a new tab)';
+  const kardioLabel = isPt
+    ? 'Kardio, Kanban com metas (abre em uma nova aba)'
+    : 'Kardio, goal-based Kanban (opens in a new tab)';
 
   return (
     `<div class="page">` +
@@ -178,7 +179,7 @@ function renderPostArticle(post: PostDTO, relatedPosts: PostLink[]): string {
     `<footer class="site-footer"><p>© ${new Date().getFullYear()} ${escapeHtml(AUTHOR_NAME)}</p>` +
     `<nav class="site-footer__links" aria-label="${isPt ? 'Links profissionais' : 'Professional links'}">` +
     `<a href="${escapeAttr(PROFESSIONAL_GITHUB_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(githubLabel)}">GitHub <span aria-hidden="true">↗</span></a>` +
-    `<a href="${escapeAttr(YOROKOBI_STUDIO_URL)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(studioLabel)}">Yorokobi Studio <span aria-hidden="true">↗</span></a>` +
+    `<a href="${escapeAttr(KARDIO_URL)}" class="site-footer__kardio" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(kardioLabel)}">${KARDIO_ICON_SVG} Kardio</a>` +
     `</nav></footer>` +
     `</div>`
   );

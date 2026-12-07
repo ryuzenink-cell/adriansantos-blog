@@ -1,7 +1,8 @@
 import { Layout } from '../components/Layout';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { getLanguagePreference } from '../utils/languagePreference';
-import { PROFESSIONAL_GITHUB_URL, YOROKOBI_STUDIO_URL } from '../utils/links';
+import { KardioIcon } from '../components/KardioIcon';
+import { KARDIO_URL, PROFESSIONAL_GITHUB_URL } from '../utils/links';
 import type { Language } from '../types';
 
 const COPY = {
@@ -22,7 +23,7 @@ const COPY = {
     connect: 'Professional links',
     github: 'Professional GitHub',
     githubLabel: 'Adrian Santos professional GitHub profile (opens in a new tab)',
-    yorokobiLabel: 'Yorokobi Studio website (opens in a new tab)',
+    kardioLabel: 'Kardio, goal-based Kanban (opens in a new tab)',
   },
   pt: {
     title: 'Sobre',
@@ -41,7 +42,7 @@ const COPY = {
     connect: 'Links profissionais',
     github: 'GitHub profissional',
     githubLabel: 'GitHub profissional de Adrian Santos (abre em uma nova aba)',
-    yorokobiLabel: 'Site do Yorokobi Studio (abre em uma nova aba)',
+    kardioLabel: 'Kardio, Kanban com metas (abre em uma nova aba)',
   },
 } satisfies Record<Language, {
   title: string;
@@ -55,7 +56,7 @@ const COPY = {
   connect: string;
   github: string;
   githubLabel: string;
-  yorokobiLabel: string;
+  kardioLabel: string;
 }>;
 
 export function About() {
@@ -96,13 +97,13 @@ export function About() {
             {copy.github} <span aria-hidden="true">↗</span>
           </a>
           <a
-            href={YOROKOBI_STUDIO_URL}
-            className="btn btn--ghost"
+            href={KARDIO_URL}
+            className="btn btn--ghost kardio-link"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={copy.yorokobiLabel}
+            aria-label={copy.kardioLabel}
           >
-            Yorokobi Studio <span aria-hidden="true">↗</span>
+            <KardioIcon size={18} /> Kardio
           </a>
         </div>
       </article>

@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Layout } from '../components/Layout';
 import { PostArchive } from '../components/PostArchive';
+import { Pagination } from '../components/Pagination';
+import { usePagination } from '../hooks/usePagination';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { api } from '../services/api';
 import { getLanguagePreference } from '../utils/languagePreference';
 import type { Post } from '../types';
+
+const PER_PAGE = 15;
 
 export function Articles() {
   const language = getLanguagePreference().interfaceLanguage;
@@ -12,6 +16,7 @@ export function Articles() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const { page, totalPages, pageItems, setPage } = usePagination(posts, PER_PAGE);
 
   useDocumentMeta({
     title: isPt ? 'Artigos | AdrianSantos.blog' : 'Articles | AdrianSantos.blog',
@@ -50,7 +55,10 @@ export function Articles() {
             {isPt ? 'Não foi possível carregar os artigos.' : 'The articles could not be loaded.'}
           </p>
         ) : (
-          <PostArchive posts={posts} language={language} showLanguage />
+          <>
+            <PostArchive posts={pageItems} language={language} showLanguage />
+            <Pagination page={page} totalPages={totalPages} language={language} onChange={setPage} />
+          </>
         )}
       </section>
     </Layout>
