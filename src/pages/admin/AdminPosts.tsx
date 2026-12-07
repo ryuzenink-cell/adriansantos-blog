@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { AdminLayout } from '../../components/AdminLayout';
 import { usePosts } from '../../hooks/usePosts';
 import { toDateInputValue } from '../../utils/date';

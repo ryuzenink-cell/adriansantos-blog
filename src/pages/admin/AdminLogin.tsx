@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Navigate, useLocation } from 'react-router-dom';
+import { useNavigate, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../../hooks/useAuth';
 
 /**

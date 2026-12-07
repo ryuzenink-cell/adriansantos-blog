@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ExternalLink, RotateCcw } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Layout } from '../components/Layout';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { PRICING_TOOLKIT_URL } from '../utils/links';

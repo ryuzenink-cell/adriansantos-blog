@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { Layout } from '../components/Layout';
 import { api } from '../services/api';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';

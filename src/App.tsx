@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router';
 import { AuthProvider } from './hooks/useAuth';
 import { RouteAnalytics } from './components/RouteAnalytics';
 

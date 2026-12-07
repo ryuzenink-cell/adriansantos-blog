@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PostForm } from '../../components/PostForm';
 import { api } from '../../services/api';

@@ -1,5 +1,5 @@
 import { ArrowRight, Calculator } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Layout } from '../components/Layout';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
