@@ -1,5 +1,5 @@
 import type { Env, PostRow } from '../../_lib/db';
-import { publicPostFilter, toPostDTO } from '../../_lib/db';
+import { publicPostFilter, toPostDTO, translationJoin } from '../../_lib/db';
 import { json, error } from '../../_lib/http';
 import { getPostTags } from '../../_lib/tags';
 
@@ -11,10 +11,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
 
   try {
     const row = await env.DB.prepare(
-      `SELECT id, title, slug, excerpt, content_html, language, status,
-              published_at, created_at, updated_at
-         FROM posts
-        WHERE slug = ? AND ${publicPostFilter()}`,
+      `SELECT p.id, p.title, p.slug, p.excerpt, p.content_html, p.language, p.status,
+              p.published_at, p.created_at, p.updated_at, p.translation_id,
+              t.slug AS translation_slug, t.language AS translation_language
+         FROM posts p
+         ${translationJoin()}
+        WHERE p.slug = ? AND ${publicPostFilter('p')}`,
     )
       .bind(slug)
       .first<PostRow>();

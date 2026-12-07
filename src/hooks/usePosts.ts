@@ -54,6 +54,7 @@ export function usePosts() {
       content_html: post.content_html,
       language: post.language,
       tags: post.tags,
+      translation_id: post.translation_id ?? null,
       status: willPublish ? 'published' : 'draft',
       published_at: willPublish
         ? post.published_at || new Date().toISOString()

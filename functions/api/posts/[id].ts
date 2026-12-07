@@ -1,5 +1,11 @@
 import type { Env, PostRow } from '../../_lib/db';
-import { normalizeIsoDate, toPostDTO } from '../../_lib/db';
+import {
+  normalizeIsoDate,
+  readTranslationId,
+  setTranslation,
+  toPostDTO,
+  validateTranslationTarget,
+} from '../../_lib/db';
 import { json, error, readJson } from '../../_lib/http';
 import { sanitizeHtml } from '../../_lib/sanitize';
 import { slugify, ensureUniqueSlug } from '../../_lib/slugify';
@@ -14,6 +20,8 @@ interface PostBody {
   status?: string;
   published_at?: string;
   tags?: string[];
+  /** Post no outro idioma: número liga, null desliga, ausente não mexe. */
+  translation_id?: number | null;
 }
 
 const normLang = (v?: string) => (v === 'pt' ? 'pt' : 'en');
@@ -61,6 +69,9 @@ export const onRequestPut: PagesFunction<Env> = async ({ env, request, params })
   const status = normStatus(body.status);
   const excerpt = body.excerpt?.trim() ?? '';
   const content_html = sanitizeHtml(contentRaw);
+  const translationId = readTranslationId(body.translation_id);
+  const translationProblem = await validateTranslationTarget(env, language, translationId, id);
+  if (translationProblem) return error(translationProblem, 400);
 
   const baseSlug = slugify(body.slug?.trim() || title);
   const slug = await ensureUniqueSlug(env, baseSlug, id);
@@ -89,6 +100,7 @@ export const onRequestPut: PagesFunction<Env> = async ({ env, request, params })
     .run();
 
   if (Array.isArray(body.tags)) await syncPostTags(env, id, body.tags);
+  await setTranslation(env, id, translationId);
 
   const row = await env.DB.prepare('SELECT * FROM posts WHERE id = ?')
     .bind(id)
@@ -108,6 +120,10 @@ export const onRequestDelete: PagesFunction<Env> = async ({ env, params }) => {
     .first<{ id: number }>();
   if (!existing) return error('Post not found.', 404);
 
-  await env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(id).run();
+  // Desfaz a ligação de tradução que apontava para este post.
+  await env.DB.batch([
+    env.DB.prepare('UPDATE posts SET translation_id = NULL WHERE translation_id = ?').bind(id),
+    env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(id),
+  ]);
   return json({ ok: true });
 };

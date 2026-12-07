@@ -1,5 +1,11 @@
 import type { Env, PostRow } from '../../_lib/db';
-import { normalizeIsoDate, toPostDTO } from '../../_lib/db';
+import {
+  normalizeIsoDate,
+  readTranslationId,
+  setTranslation,
+  toPostDTO,
+  validateTranslationTarget,
+} from '../../_lib/db';
 import { json, error, readJson } from '../../_lib/http';
 import { sanitizeHtml } from '../../_lib/sanitize';
 import { slugify, ensureUniqueSlug } from '../../_lib/slugify';
@@ -14,6 +20,8 @@ interface PostBody {
   status?: string;
   published_at?: string;
   tags?: string[];
+  /** Post no outro idioma: número liga, null desliga, ausente não mexe. */
+  translation_id?: number | null;
 }
 
 const normLang = (v?: string) => (v === 'pt' ? 'pt' : 'en');
@@ -23,7 +31,7 @@ const normStatus = (v?: string) => (v === 'published' ? 'published' : 'draft');
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
   const { results } = await env.DB.prepare(
     `SELECT id, title, slug, excerpt, content_html, language, status,
-            published_at, created_at, updated_at
+            published_at, created_at, updated_at, translation_id
        FROM posts
       ORDER BY updated_at DESC, created_at DESC`,
   ).all<PostRow>();
@@ -44,6 +52,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
   const status = normStatus(body.status);
   const excerpt = body.excerpt?.trim() ?? '';
   const content_html = sanitizeHtml(contentRaw);
+  const translationId = readTranslationId(body.translation_id);
+  const translationProblem = await validateTranslationTarget(env, language, translationId);
+  if (translationProblem) return error(translationProblem, 400);
 
   // Slug: usa o enviado ou deriva do título; garante unicidade.
   const baseSlug = slugify(body.slug?.trim() || title);
@@ -67,6 +78,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ env, request }) => {
 
   const id = Number(res.meta.last_row_id);
   if (Array.isArray(body.tags)) await syncPostTags(env, id, body.tags);
+  await setTranslation(env, id, translationId);
 
   const row = await env.DB.prepare('SELECT * FROM posts WHERE id = ?')
     .bind(id)

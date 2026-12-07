@@ -14,6 +14,8 @@
     "db:schema:local": "wrangler d1 execute adriansantos-blog-prod --local --file=./schema.sql",
     "db:seed:local": "wrangler d1 execute adriansantos-blog-prod --local --file=./seed.local.sql",
     "db:schema:remote": "wrangler d1 execute adriansantos-blog-prod --remote --file=./schema.sql",
+    "db:migrate:local": "wrangler d1 execute adriansantos-blog-prod --local --file=./migrations/0002_post_translations.sql",
+    "db:migrate:remote": "wrangler d1 execute adriansantos-blog-prod --remote --file=./migrations/0002_post_translations.sql",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

@@ -94,7 +94,7 @@ function renderRelatedPosts(posts: PostLink[], isPt: boolean): string {
 }
 
 function renderTranslationLink(post: PostDTO, isPt: boolean): string {
-  const translated = getTranslatedPost(post.slug);
+  const translated = getTranslatedPost(post);
   if (!translated) return '';
   const label = isPt ? 'Read this article in English' : 'Leia este artigo em português';
   return (
@@ -103,7 +103,7 @@ function renderTranslationLink(post: PostDTO, isPt: boolean): string {
   );
 }
 
-function renderPostArticle(post: PostDTO, relatedPosts: PostLink[]): string {
+function renderPostArticle(post: PostDTO, relatedPosts: PostLink[], previewNote = ''): string {
   const isPt = post.language === 'pt';
   const backLabel = isPt ? 'Voltar' : 'Back';
   const tocTitle = isPt ? 'Nesta página' : 'On this page';
@@ -156,6 +156,10 @@ function renderPostArticle(post: PostDTO, relatedPosts: PostLink[]): string {
     `<a href="/search" class="site-nav__link">${isPt ? 'Busca' : 'Search'}</a>` +
     `</nav></div></header>` +
     `<div class="page__body${hasSidebar ? ' page__body--with-sidebar' : ''}"><main id="main-content" class="page__main" tabindex="-1">` +
+    (previewNote
+      ? `<div class="preview-banner" role="status"><strong>Prévia</strong> <span>${escapeHtml(previewNote)}</span>` +
+        ` <a href="/admin/posts/edit/${encodeURIComponent(String(post.id))}">Editar</a></div>`
+      : '') +
     `<article class="post">` +
     `<a href="/" class="back-link">← ${escapeHtml(backLabel)}</a>` +
     `<header class="post__header">` +
@@ -222,7 +226,7 @@ function buildJsonLd(post: PostDTO, canonical: string, description: string): Rec
 }
 
 function buildHeadExtras(post: PostDTO, canonical: string, description: string): string {
-  const parts = getPostAlternates(post.slug).map((alternate) => (
+  const parts = getPostAlternates(post).map((alternate) => (
     `<link rel="alternate" hreflang="${alternate.language}" href="${escapeAttr(alternate.url)}">`
   ));
   if (post.published_at) {
@@ -238,16 +242,27 @@ function buildHeadExtras(post: PostDTO, canonical: string, description: string):
 }
 
 /** Transforma o index.html compilado em uma página completa do post (SSR). */
+export interface RenderPostOptions {
+  /**
+   * Prévia do admin (/posts/:slug?preview): mostra rascunhos e posts agendados
+   * só para quem tem sessão. A página recebe um aviso, noindex e no-store.
+   */
+  previewNote?: string;
+}
+
 export function renderPostDocument(
   shell: Response,
   post: PostDTO,
   relatedPosts: PostLink[] = [],
+  options: RenderPostOptions = {},
 ): Response {
+  const isPreview = Boolean(options.previewNote);
   const canonical = postUrl(post.slug);
   const description = buildDescription(post);
   const fullTitle = `${post.title} | ${AUTHOR_NAME}`;
-  const headExtras = buildHeadExtras(post, canonical, description);
-  const articleHtml = renderPostArticle(post, relatedPosts);
+  const headExtras = (isPreview ? '<meta name="robots" content="noindex, nofollow">' : '') +
+    buildHeadExtras(post, canonical, description);
+  const articleHtml = renderPostArticle(post, relatedPosts, options.previewNote);
 
   const rewriter = new HTMLRewriter()
     .on('html', {
@@ -360,11 +375,18 @@ export function renderPostDocument(
   const transformed = rewriter.transform(shell);
   return new Response(transformed.body, {
     status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      // Conteúdo dinâmico (D1): evita edge/browser cache servindo posts desatualizados.
-      'cache-control': 'public, max-age=0, must-revalidate',
-    },
+    headers: isPreview
+      ? {
+        'content-type': 'text/html; charset=utf-8',
+        // Prévia nunca vai para cache nem para buscadores.
+        'cache-control': 'private, no-store',
+        'x-robots-tag': 'noindex, nofollow',
+      }
+      : {
+        'content-type': 'text/html; charset=utf-8',
+        // Conteúdo dinâmico (D1): evita edge/browser cache servindo posts desatualizados.
+        'cache-control': 'public, max-age=0, must-revalidate',
+      },
   });
 }
 

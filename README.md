@@ -82,6 +82,22 @@ Para gerar o hash SHA-256 de outra senha:
 node -e "crypto.subtle.digest('SHA-256', new TextEncoder().encode('SUA_SENHA')).then(b=>console.log(Buffer.from(b).toString('hex')))"
 ```
 
+### 3.3 Migrações (bancos que já existiam)
+
+Quando o schema muda, bancos já criados precisam de uma migração (o `schema.sql`
+só cria tabelas novas). Rode cada uma **uma vez**:
+
+```bash
+npm run db:migrate:local    # banco local
+npm run db:migrate:remote   # produção — ANTES de publicar o código que depende dela
+```
+
+| Migração | O que faz |
+| --- | --- |
+| `migrations/0002_post_translations.sql` | Coluna `posts.translation_id` (ligação PT ↔ EN feita pelo admin) e conversão dos pares antigos de `shared/post-alternates.ts`. |
+
+Bancos criados do zero com o `schema.sql` atual já têm tudo e **não** precisam dela.
+
 ## 4. Configurar o binding D1
 
 O `wrangler.toml` real é **gitignored** (contém o ID do seu banco). Copie o

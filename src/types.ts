@@ -25,7 +25,12 @@ export interface Post {
   updated_at: string;
   /** No D1 isto vem de post_tags + tags; aqui guardamos só os nomes. */
   tags: string[];
+  /** Post equivalente no outro idioma (ligado pelo admin). */
+  translation_id: number | null;
+  /** Slug/idioma da tradução publicada (só nas respostas públicas). */
+  translation_slug?: string;
+  translation_language?: string;
 }
 
 /** Payload usado ao criar/editar no formulário do admin. */
-export type PostDraft = Omit<Post, 'id' | 'created_at' | 'updated_at'>;
+export type PostDraft = Omit<Post, 'id' | 'created_at' | 'updated_at' | 'translation_slug' | 'translation_language'>;

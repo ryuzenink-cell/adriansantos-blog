@@ -1,5 +1,5 @@
 import type { Env } from './_lib/db';
-import { publicPostFilter } from './_lib/db';
+import { publicPostFilter, translationJoin } from './_lib/db';
 import { getPostAlternates } from './_lib/post-alternates';
 import { postUrl } from './_lib/seo';
 
@@ -27,6 +27,8 @@ interface SitemapRow {
   updated_at: string | null;
   published_at: string | null;
   created_at: string | null;
+  translation_slug: string | null;
+  translation_language: string | null;
 }
 
 interface UrlEntry {
@@ -72,10 +74,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
   let posts: SitemapRow[] = [];
   try {
     const { results } = await env.DB.prepare(
-      `SELECT slug, language, updated_at, published_at, created_at
-         FROM posts
-        WHERE ${publicPostFilter()}
-        ORDER BY COALESCE(published_at, created_at) DESC`,
+      `SELECT p.slug, p.language, p.updated_at, p.published_at, p.created_at,
+              t.slug AS translation_slug, t.language AS translation_language
+         FROM posts p
+         ${translationJoin()}
+        WHERE ${publicPostFilter('p')}
+        ORDER BY COALESCE(p.published_at, p.created_at) DESC`,
     ).all<SitemapRow>();
     posts = results;
   } catch {
@@ -108,7 +112,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     urls.push({
       loc: postUrl(post.slug),
       lastmod: toLastmod(post.updated_at, post.published_at, post.created_at),
-      alternates: getPostAlternates(post.slug)
+      alternates: getPostAlternates(post)
         .filter((alternate) => publishedSlugs.has(alternate.slug))
         .map((alternate) => ({ language: alternate.language, url: alternate.url })),
     });

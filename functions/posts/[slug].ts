@@ -10,7 +10,9 @@
 // ============================================================================
 
 import type { Env, PostRow } from '../_lib/db';
-import { publicPostFilter, toPostDTO } from '../_lib/db';
+import { publicPostFilter, toPostDTO, translationJoin } from '../_lib/db';
+import { getSessionUser } from '../_lib/auth';
+import { formatDisplayDate } from '../_lib/seo';
 import { fetchIndexShell } from '../_lib/pages-shell';
 import { getPostTags } from '../_lib/tags';
 import {
@@ -49,6 +51,17 @@ async function renderError(
   }
 }
 
+/** Texto do aviso da prévia, conforme o estado do post. */
+function describePreview(row: PostRow): string {
+  if (row.status !== 'published') return 'Rascunho — visitantes não veem esta página.';
+  const publishedAt = row.published_at ? new Date(row.published_at) : null;
+  if (publishedAt && publishedAt.getTime() > Date.now()) {
+    const date = formatDisplayDate(row.published_at!, 'pt');
+    return `Agendado para ${date || row.published_at} — ainda não está visível ao público.`;
+  }
+  return 'Este post já está publicado e visível para todos.';
+}
+
 export const onRequestGet: PagesFunction<Env> = async ({ env, request, params }) => {
   const requestedUrl = new URL(request.url);
   if (requestedUrl.pathname.endsWith('/')) {
@@ -60,13 +73,26 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
   const slug = Array.isArray(rawSlug) ? rawSlug[0] : rawSlug;
   if (!slug) return renderError(env, request, NOT_FOUND);
 
+  // ?preview: com sessão de admin, mostra também rascunhos e posts agendados.
+  // Sem sessão, o parâmetro é ignorado e vale a regra pública normal.
+  let isPreview = false;
+  if (requestedUrl.searchParams.has('preview')) {
+    try {
+      isPreview = (await getSessionUser(request, env)) !== null;
+    } catch {
+      isPreview = false;
+    }
+  }
+
   let row: PostRow | null;
   try {
     row = await env.DB.prepare(
-      `SELECT id, title, slug, excerpt, content_html, language, status,
-              published_at, created_at, updated_at
-         FROM posts
-        WHERE slug = ? AND ${publicPostFilter()}`,
+      `SELECT p.id, p.title, p.slug, p.excerpt, p.content_html, p.language, p.status,
+              p.published_at, p.created_at, p.updated_at, p.translation_id,
+              t.slug AS translation_slug, t.language AS translation_language
+         FROM posts p
+         ${translationJoin()}
+        WHERE p.slug = ?${isPreview ? '' : ` AND ${publicPostFilter('p')}`}`,
     )
       .bind(slug)
       .first<PostRow>();
@@ -75,6 +101,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
   }
 
   if (!row) return renderError(env, request, NOT_FOUND);
+
+  const previewNote = isPreview ? describePreview(row) : '';
 
   let tags: string[] = [];
   try {
@@ -112,7 +140,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request, params })
   try {
     const shell = await fetchIndexShell(env, request);
     if (!shell.ok) return renderError(env, request, SERVICE_UNAVAILABLE);
-    return renderPostDocument(shell, post, relatedPosts);
+    return renderPostDocument(shell, post, relatedPosts, { previewNote });
   } catch {
     return renderError(env, request, SERVICE_UNAVAILABLE);
   }

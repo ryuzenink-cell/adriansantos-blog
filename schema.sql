@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS posts (
   language TEXT NOT NULL DEFAULT 'en',
   status TEXT NOT NULL DEFAULT 'draft',
   published_at TEXT,
+  -- Post equivalente no outro idioma (PT <-> EN). Ligação simétrica, feita pelo admin.
+  translation_id INTEGER REFERENCES posts(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -56,5 +58,7 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
 
 CREATE INDEX IF NOT EXISTS idx_posts_status_published
   ON posts (status, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_posts_translation
+  ON posts (translation_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_token
   ON admin_sessions (session_token_hash);

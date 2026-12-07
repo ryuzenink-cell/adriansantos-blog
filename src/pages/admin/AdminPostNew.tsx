@@ -1,15 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PostForm } from '../../components/PostForm';
 import { api } from '../../services/api';
-import type { PostDraft } from '../../types';
+import type { Post, PostDraft } from '../../types';
 
 /** Criação de post pelo editor visual. */
 export function AdminPostNew() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [allPosts, setAllPosts] = useState<Post[]>([]);
+
+  // Lista de posts para o seletor de tradução.
+  useEffect(() => {
+    api.listPosts().then(setAllPosts).catch(() => setAllPosts([]));
+  }, []);
 
   const handleSubmit = async (draft: PostDraft) => {
     setBusy(true);
@@ -32,6 +38,7 @@ export function AdminPostNew() {
         </div>
         <PostForm
           mode="new"
+          allPosts={allPosts}
           busy={busy}
           error={error}
           onSubmit={handleSubmit}

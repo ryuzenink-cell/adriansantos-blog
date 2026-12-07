@@ -101,9 +101,13 @@ export function AdminPosts() {
                     </td>
                     <td>{post.published_at ? formatShortDateTime(post.published_at) : '—'}</td>
                     <td className="table__actions">
-                      {post.status === 'published' && !isScheduled(post) && (
+                      {post.status === 'published' && !isScheduled(post) ? (
                         <a href={`/posts/${post.slug}`} className="link-btn" target="_blank" rel="noopener">
                           View ↗
+                        </a>
+                      ) : (
+                        <a href={`/posts/${post.slug}?preview`} className="link-btn" target="_blank" rel="noopener">
+                          Preview ↗
                         </a>
                       )}
                       <Link to={`/admin/posts/edit/${post.id}`} className="link-btn">

@@ -49,7 +49,7 @@ export function PostPage() {
     [post],
   );
   const alternates = useMemo(
-    () => (post ? getPostAlternates(post.slug) : []),
+    () => (post ? getPostAlternates(post) : []),
     [post],
   );
   const relatedPosts = useMemo(

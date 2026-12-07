@@ -1,3 +1,5 @@
+// Pares antigos, de antes da ligação de traduções pelo admin (posts.translation_id).
+// Servem só de reserva enquanto a migração 0002 não roda; novos pares são feitos no admin.
 export interface PostAlternatePair {
   en: string;
   pt: string;

@@ -16,6 +16,12 @@ export function AdminPostEdit() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [allPosts, setAllPosts] = useState<Post[]>([]);
+
+  // Lista de posts para o seletor de tradução.
+  useEffect(() => {
+    api.listPosts().then(setAllPosts).catch(() => setAllPosts([]));
+  }, []);
 
   // Carrega o post real do banco para edição.
   useEffect(() => {
@@ -49,11 +55,21 @@ export function AdminPostEdit() {
       <div className="admin-page">
         <div className="admin-page__head">
           <h1>Edit post</h1>
-          {post && post.status === 'published' && !isScheduled(post) && (
+          {post && (post.status === 'published' && !isScheduled(post) ? (
             <a href={`/posts/${post.slug}`} className="btn btn--ghost" target="_blank" rel="noopener">
               View post ↗
             </a>
-          )}
+          ) : (
+            <a
+              href={`/posts/${post.slug}?preview`}
+              className="btn btn--ghost"
+              target="_blank"
+              rel="noopener"
+              title="Opens the last saved version exactly as it will look on the blog"
+            >
+              Full preview ↗
+            </a>
+          ))}
         </div>
 
         {loading ? (
@@ -66,6 +82,7 @@ export function AdminPostEdit() {
           <PostForm
             mode="edit"
             initial={post}
+            allPosts={allPosts}
             busy={busy}
             error={error}
             onSubmit={handleSubmit}
