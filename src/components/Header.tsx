@@ -146,6 +146,7 @@ export function Header({ language }: { language: Language }) {
             className="btn btn--ghost install-btn"
             label={copy.install}
             ariaLabel={copy.installLabel}
+            language={language}
           />
           <ThemeToggle language={language} />
         </nav>
@@ -223,6 +224,7 @@ export function Header({ language }: { language: Language }) {
             label={copy.install}
             ariaLabel={copy.installLabel}
             onInstalled={closeMenu}
+            language={language}
           />
         </nav>
       )}

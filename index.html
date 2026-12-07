@@ -26,6 +26,14 @@
 
     <!-- PWA / mobile. O <link rel="manifest"> é injetado pelo vite-plugin-pwa. -->
     <meta name="theme-color" content="#ffffff" />
+    <!-- Captura o convite de instalação do PWA o quanto antes: o navegador
+         dispara beforeinstallprompt uma única vez, às vezes antes do React. -->
+    <script>
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__pwaInstallPrompt = e;
+      });
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
