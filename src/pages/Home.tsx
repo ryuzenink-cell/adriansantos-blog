@@ -6,6 +6,7 @@ import { api } from '../services/api';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { formatLongDate } from '../utils/date';
 import { usePagination } from '../hooks/usePagination';
+import { useCardsPerPage } from '../hooks/useCardsPerPage';
 import {
   getLanguagePreference,
   preferenceAfterSelection,
@@ -14,8 +15,6 @@ import {
   type LanguagePreference,
 } from '../utils/languagePreference';
 import type { Language, Post } from '../types';
-
-const PER_PAGE = 10;
 
 const COPY = {
   en: {
@@ -71,7 +70,8 @@ export function Home() {
       : posts.filter((post) => post.language === preference.filter),
     [posts, preference.filter],
   );
-  const { page, totalPages, pageItems, setPage } = usePagination(filtered, PER_PAGE);
+  const perPage = useCardsPerPage();
+  const { page, totalPages, pageItems, setPage } = usePagination(filtered, perPage);
   const counts = useMemo(() => ({
     all: posts.length,
     pt: posts.filter((post) => post.language === 'pt').length,
@@ -86,7 +86,7 @@ export function Home() {
   };
 
   return (
-    <Layout language={preference.interfaceLanguage}>
+    <Layout language={preference.interfaceLanguage} mainClassName="page__main--wide">
       <h1 className="visually-hidden">Adrian Santos — AdrianSantos.blog</h1>
 
       <div className="language-filter" role="group" aria-label={preference.interfaceLanguage === 'pt' ? 'Filtrar por idioma' : 'Filter by language'}>
@@ -123,19 +123,19 @@ export function Home() {
             <h2 id="articles-title">{copy.articles}</h2>
             <span>{filtered.length}</span>
           </div>
-          <div className="latest-list">
+          <div className="post-cards">
             {pageItems.map((post) => (
-              <article key={post.id} className="latest-article">
-                <div className="latest-article__meta">
+              <article key={post.id} className="post-card">
+                <div className="post-card__meta">
                   {post.published_at && <time dateTime={post.published_at}>{formatLongDate(post.published_at, preference.interfaceLanguage)}</time>}
                   <span className="post__lang">{post.language.toUpperCase()}</span>
                 </div>
-                <h3 className="latest-article__title">
+                <h3 className="post-card__title">
                   <Link to={`/posts/${post.slug}`}>{post.title}</Link>
                 </h3>
-                {post.excerpt && <p className="latest-article__excerpt">{post.excerpt}</p>}
+                {post.excerpt && <p className="post-card__excerpt">{post.excerpt}</p>}
                 {post.tags.length > 0 && (
-                  <ul className="post__tags post__tags--compact" aria-label="Tags">
+                  <ul className="post__tags post__tags--compact post-card__tags" aria-label="Tags">
                     {post.tags.slice(0, 3).map((tag) => <li key={tag} className="post__tag">#{tag}</li>)}
                   </ul>
                 )}

@@ -98,17 +98,17 @@ function renderArchive(posts: ArchivePost[], heading: string): string {
   );
 }
 
-function pageFrame(content: string, language: 'pt' | 'en' = 'pt'): string {
+function pageFrame(content: string, language: 'pt' | 'en' = 'pt', wide = false): string {
   return (
     `<div class="page"><a href="#main-content" class="skip-link">${language === 'en' ? 'Skip to content' : 'Pular para o conteúdo'}</a>` +
     renderHeader(language) +
-    `<div class="page__body"><main id="main-content" class="page__main" tabindex="-1">${content}</main></div>` +
+    `<div class="page__body"><main id="main-content" class="page__main${wide ? ' page__main--wide' : ''}" tabindex="-1">${content}</main></div>` +
     renderFooter(language) +
     `</div>`
   );
 }
 
-const HOME_PER_PAGE = 10;
+const HOME_PER_PAGE = 6;
 
 function renderLatest(posts: ArchivePost[]): string {
   const latest = posts.slice(0, HOME_PER_PAGE);
@@ -117,12 +117,12 @@ function renderLatest(posts: ArchivePost[]): string {
     const lang = post.language === 'en' ? 'en' : 'pt';
     const displayDate = formatDisplayDate(date, lang);
     return (
-      `<article class="latest-article">` +
-      `<div class="latest-article__meta">` +
+      `<article class="post-card">` +
+      `<div class="post-card__meta">` +
       (displayDate ? `<time datetime="${escapeAttr(date)}">${escapeHtml(displayDate)}</time>` : '') +
       `<span class="post__lang">${escapeHtml(post.language.toUpperCase())}</span></div>` +
-      `<h3 class="latest-article__title"><a href="/posts/${encodeURIComponent(post.slug)}">${escapeHtml(post.title)}</a></h3>` +
-      (post.excerpt ? `<p class="latest-article__excerpt">${escapeHtml(post.excerpt)}</p>` : '') +
+      `<h3 class="post-card__title"><a href="/posts/${encodeURIComponent(post.slug)}">${escapeHtml(post.title)}</a></h3>` +
+      (post.excerpt ? `<p class="post-card__excerpt">${escapeHtml(post.excerpt)}</p>` : '') +
       `</article>`
     );
   }).join('');
@@ -133,7 +133,7 @@ function renderLatest(posts: ArchivePost[]): string {
     `<section class="home-section home-section--first" aria-labelledby="server-articles-title">` +
     `<div class="section-heading"><h2 id="server-articles-title">Artigos</h2><span>${posts.length}</span></div>` +
     (latest.length > 0
-      ? `<div class="latest-list">${items}</div>${more}`
+      ? `<div class="post-cards">${items}</div>${more}`
       : '<p class="archive__empty">Nenhum artigo publicado.</p>') +
     `</section>`
   );
@@ -143,6 +143,8 @@ export function renderHomeBody(posts: ArchivePost[]): string {
   return pageFrame(
     `<h1 class="visually-hidden">Adrian Santos — ${escapeHtml(SITE_NAME)}</h1>` +
     renderLatest(posts),
+    'pt',
+    true,
   );
 }
 
