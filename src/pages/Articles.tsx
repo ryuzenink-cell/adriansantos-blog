@@ -1,22 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Layout } from '../components/Layout';
 import { PostArchive } from '../components/PostArchive';
 import { Pagination } from '../components/Pagination';
 import { usePagination } from '../hooks/usePagination';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { api } from '../services/api';
-import { getLanguagePreference } from '../utils/languagePreference';
+import { getBrowserLanguage, postsForLanguage } from '../utils/languagePreference';
 import type { Post } from '../types';
 
 const PER_PAGE = 15;
 
 export function Articles() {
-  const language = getLanguagePreference().interfaceLanguage;
+  const language = getBrowserLanguage();
   const isPt = language === 'pt';
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const { page, totalPages, pageItems, setPage } = usePagination(posts, PER_PAGE);
+  const visiblePosts = useMemo(() => postsForLanguage(posts, language), [posts, language]);
+  const { page, totalPages, pageItems, setPage } = usePagination(visiblePosts, PER_PAGE);
 
   useDocumentMeta({
     title: isPt ? 'Artigos | AdrianSantos.blog' : 'Articles | AdrianSantos.blog',
@@ -44,7 +45,7 @@ export function Articles() {
       <section className="home-section" aria-labelledby="articles-title">
         <div className="section-heading">
           <h1 id="articles-title">{isPt ? 'Todos os artigos' : 'All articles'}</h1>
-          {!loading && !error && <span>{posts.length}</span>}
+          {!loading && !error && <span>{visiblePosts.length}</span>}
         </div>
         {loading ? (
           <p className="archive__empty" role="status">
@@ -56,7 +57,7 @@ export function Articles() {
           </p>
         ) : (
           <>
-            <PostArchive posts={pageItems} language={language} showLanguage />
+            <PostArchive posts={pageItems} language={language} />
             <Pagination page={page} totalPages={totalPages} language={language} onChange={setPage} />
           </>
         )}

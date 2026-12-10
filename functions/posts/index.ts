@@ -4,6 +4,7 @@ import {
   renderArticlesBody,
   renderSiteError,
   renderSitePage,
+  requestLanguage,
 } from '../_lib/site-pages';
 
 export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
@@ -13,14 +14,18 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, request }) => {
     return Response.redirect(url.toString(), 308);
   }
 
+  const language = requestLanguage(request);
+  const isPt = language === 'pt';
   try {
     const posts = await loadPublishedPosts(env);
     return await renderSitePage(env, request, {
-      title: 'Artigos | AdrianSantos.blog',
-      description: 'Arquivo completo de artigos de Adrian Santos sobre Engenharia de Software, projetos e carreira.',
+      title: isPt ? 'Artigos | AdrianSantos.blog' : 'Articles | AdrianSantos.blog',
+      description: isPt
+        ? 'Arquivo completo de artigos de Adrian Santos sobre Engenharia de Software, projetos e carreira.'
+        : 'Complete archive of Adrian Santos articles about software engineering, projects, and career.',
       canonicalPath: '/posts',
-      language: 'pt-BR',
-      body: renderArticlesBody(posts),
+      language: isPt ? 'pt-BR' : 'en',
+      body: renderArticlesBody(posts, language),
     });
   } catch {
     return renderSiteError();

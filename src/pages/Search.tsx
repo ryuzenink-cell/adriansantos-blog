@@ -4,25 +4,15 @@ import { Layout } from '../components/Layout';
 import { api } from '../services/api';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { formatLongDate } from '../utils/date';
-import {
-  getLanguagePreference,
-  preferenceAfterSelection,
-  saveLanguagePreference,
-  type LanguageFilter,
-  type LanguagePreference,
-} from '../utils/languagePreference';
+import { getBrowserLanguage, postsForLanguage } from '../utils/languagePreference';
 import type { Post } from '../types';
 
 const COPY = {
   en: {
     title: 'Search',
-    placeholder: 'Search by title, summary, tag, or language',
+    placeholder: 'Search by title, summary, or tag',
     inputLabel: 'Search articles',
     button: 'Search',
-    filterLabel: 'Filter search by language',
-    all: 'All',
-    portuguese: 'Portuguese',
-    english: 'English',
     loading: 'Loading articles...',
     error: 'The articles could not be loaded. Please try again in a moment.',
     start: 'Enter a term to search the published articles.',
@@ -32,13 +22,9 @@ const COPY = {
   },
   pt: {
     title: 'Busca',
-    placeholder: 'Busque por título, resumo, tag ou idioma',
+    placeholder: 'Busque por título, resumo ou tag',
     inputLabel: 'Buscar artigos',
     button: 'Buscar',
-    filterLabel: 'Filtrar busca por idioma',
-    all: 'Todos',
-    portuguese: 'Português',
-    english: 'English',
     loading: 'Carregando artigos...',
     error: 'Não foi possível carregar os artigos. Tente novamente em instantes.',
     start: 'Digite um termo para pesquisar nos artigos publicados.',
@@ -59,16 +45,17 @@ export function Search() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [preference, setPreference] = useState<LanguagePreference>(getLanguagePreference);
-  const copy = COPY[preference.interfaceLanguage];
+  // Busca só nos posts do idioma do navegador (PT → português; demais → inglês).
+  const language = getBrowserLanguage();
+  const copy = COPY[language];
 
   useDocumentMeta({
     title: `${copy.title} | AdrianSantos.blog`,
-    description: preference.interfaceLanguage === 'pt'
-      ? 'Busque artigos por título, resumo, idioma ou tags no AdrianSantos.blog.'
-      : 'Search AdrianSantos.blog articles by title, summary, language, or tags.',
+    description: language === 'pt'
+      ? 'Busque artigos por título, resumo ou tags no AdrianSantos.blog.'
+      : 'Search AdrianSantos.blog articles by title, summary, or tags.',
     canonicalPath: '/search',
-    language: preference.interfaceLanguage,
+    language,
   });
 
   useEffect(() => setQuery(urlQuery), [urlQuery]);
@@ -88,8 +75,7 @@ export function Search() {
   const results = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     if (!normalizedQuery) return [];
-    return posts.filter((post) => {
-      if (preference.filter !== 'all' && post.language !== preference.filter) return false;
+    return postsForLanguage(posts, language).filter((post) => {
       const searchable = [
         post.title,
         post.excerpt,
@@ -98,13 +84,7 @@ export function Search() {
       ].join(' ').toLocaleLowerCase();
       return searchable.includes(normalizedQuery);
     });
-  }, [posts, preference.filter, query]);
-
-  const changeLanguage = (filter: LanguageFilter) => {
-    const next = preferenceAfterSelection(preference, filter);
-    setPreference(next);
-    saveLanguagePreference(next);
-  };
+  }, [posts, language, query]);
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -118,7 +98,7 @@ export function Search() {
     : `${results.length} ${copy.manyResults} “${trimmed}”`;
 
   return (
-    <Layout language={preference.interfaceLanguage}>
+    <Layout language={language}>
       <div className="search">
         <header className="search__header">
           <h1 className="search__title">{copy.title}</h1>
@@ -138,20 +118,6 @@ export function Search() {
           <button type="submit" className="btn btn--primary">{copy.button}</button>
         </form>
 
-        <div className="language-filter language-filter--search" role="group" aria-label={copy.filterLabel}>
-          {(['all', 'pt', 'en'] as const).map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              className={`language-filter__button${preference.filter === filter ? ' language-filter__button--active' : ''}`}
-              aria-pressed={preference.filter === filter}
-              onClick={() => changeLanguage(filter)}
-            >
-              {filter === 'all' ? copy.all : filter === 'pt' ? copy.portuguese : copy.english}
-            </button>
-          ))}
-        </div>
-
         {loading ? (
           <p className="search__state" role="status">{copy.loading}</p>
         ) : error ? (
@@ -168,7 +134,7 @@ export function Search() {
                 <li key={post.id} className="search__result">
                   <div className="search__result-meta">
                     {post.published_at && (
-                      <time dateTime={post.published_at}>{formatLongDate(post.published_at, preference.interfaceLanguage)}</time>
+                      <time dateTime={post.published_at}>{formatLongDate(post.published_at, language)}</time>
                     )}
                     <span className="post__lang">{post.language.toUpperCase()}</span>
                   </div>

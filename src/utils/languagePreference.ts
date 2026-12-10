@@ -1,73 +1,31 @@
 import type { Language } from '../types';
 
-export type LanguageFilter = Language | 'all';
-
-export interface LanguagePreference {
-  filter: LanguageFilter;
-  interfaceLanguage: Language;
-}
-
-const FILTER_KEY = 'adriansantos.blog.languageFilter';
-const INTERFACE_KEY = 'adriansantos.blog.interfaceLanguage';
-const LEGACY_KEY = 'adriansantos_blog_lang';
-
-function isLanguage(value: string | null): value is Language {
-  return value === 'pt' || value === 'en';
-}
-
-function isLanguageFilter(value: string | null): value is LanguageFilter {
-  return value === 'all' || isLanguage(value);
-}
-
-function browserLanguage(): Language {
+/**
+ * Idioma do blog = idioma do navegador/sistema do visitante.
+ * Português (pt, pt-BR, pt-PT…) → posts em português; qualquer outro → inglês.
+ * Não há mais seletor de idioma nem preferência salva.
+ */
+export function getBrowserLanguage(): Language {
   if (typeof navigator === 'undefined') return 'en';
-  return navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  const preferred = navigator.languages?.[0] ?? navigator.language ?? '';
+  return preferred.toLowerCase().startsWith('pt') ? 'pt' : 'en';
 }
 
-export function getLanguagePreference(): LanguagePreference {
-  const detected = browserLanguage();
-  if (typeof window === 'undefined') {
-    return { filter: 'all', interfaceLanguage: detected };
-  }
+/**
+ * Posts no idioma do visitante. Se ainda não houver nenhum post nesse idioma,
+ * mostra todos, para a página não ficar vazia.
+ */
+export function postsForLanguage<T extends { language: string }>(posts: T[], language: Language): T[] {
+  const matching = posts.filter((post) => post.language === language);
+  return matching.length > 0 ? matching : posts;
+}
 
+// Limpa as chaves do antigo seletor de idioma (best-effort, uma vez por carga).
+if (typeof window !== 'undefined') {
   try {
-    const savedFilter = localStorage.getItem(FILTER_KEY);
-    const legacyFilter = localStorage.getItem(LEGACY_KEY);
-    const filter = isLanguageFilter(savedFilter)
-      ? savedFilter
-      : isLanguage(legacyFilter)
-        ? legacyFilter
-        : 'all';
-    const savedInterface = localStorage.getItem(INTERFACE_KEY);
-    const interfaceLanguage = isLanguage(savedInterface)
-      ? savedInterface
-      : filter === 'all'
-        ? detected
-        : filter;
-
-    return { filter, interfaceLanguage };
+    ['adriansantos.blog.languageFilter', 'adriansantos.blog.interfaceLanguage', 'adriansantos_blog_lang']
+      .forEach((key) => localStorage.removeItem(key));
   } catch {
-    return { filter: 'all', interfaceLanguage: detected };
+    // Storage indisponível (modo privado estrito): nada a limpar.
   }
-}
-
-export function saveLanguagePreference(preference: LanguagePreference): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(FILTER_KEY, preference.filter);
-    localStorage.setItem(INTERFACE_KEY, preference.interfaceLanguage);
-    localStorage.removeItem(LEGACY_KEY);
-  } catch {
-    // Storage can be unavailable in strict privacy modes; state still works in memory.
-  }
-}
-
-export function preferenceAfterSelection(
-  current: LanguagePreference,
-  filter: LanguageFilter,
-): LanguagePreference {
-  return {
-    filter,
-    interfaceLanguage: filter === 'all' ? current.interfaceLanguage : filter,
-  };
 }

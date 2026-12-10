@@ -1,6 +1,6 @@
 import { Layout } from '../components/Layout';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { getLanguagePreference } from '../utils/languagePreference';
+import { getBrowserLanguage } from '../utils/languagePreference';
 import { KardioIcon } from '../components/KardioIcon';
 import { KARDIO_URL, PROFESSIONAL_GITHUB_URL } from '../utils/links';
 import type { Language } from '../types';
@@ -60,7 +60,7 @@ const COPY = {
 }>;
 
 export function About() {
-  const language = getLanguagePreference().interfaceLanguage;
+  const language = getBrowserLanguage();
   const copy = COPY[language];
 
   useDocumentMeta({

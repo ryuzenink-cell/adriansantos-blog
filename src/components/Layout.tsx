@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Header } from './Header';
-import { getLanguagePreference } from '../utils/languagePreference';
+import { getBrowserLanguage } from '../utils/languagePreference';
 import { KardioIcon } from './KardioIcon';
 import { KARDIO_URL, PROFESSIONAL_GITHUB_URL } from '../utils/links';
 import type { Language } from '../types';
@@ -19,7 +19,7 @@ interface LayoutProps {
  * e uma sidebar opcional à direita (visível só no desktop).
  */
 export function Layout({ children, sidebar, sidebarClassName = '', mainClassName = '', language }: LayoutProps) {
-  const resolvedLanguage = language ?? getLanguagePreference().interfaceLanguage;
+  const resolvedLanguage = language ?? getBrowserLanguage();
   const isPt = resolvedLanguage === 'pt';
 
   return (

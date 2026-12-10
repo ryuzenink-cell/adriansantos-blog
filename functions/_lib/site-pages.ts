@@ -31,6 +31,24 @@ interface PageOptions {
   structuredData?: Record<string, unknown>;
 }
 
+export type SiteLanguage = 'pt' | 'en';
+
+/**
+ * Idioma do visitante pelo cabeçalho Accept-Language (o mesmo que o navegador
+ * expõe em navigator.languages): o primeiro idioma listado começando com "pt"
+ * → português; qualquer outro (ou ausente, como em robôs) → inglês.
+ */
+export function requestLanguage(request: Request): SiteLanguage {
+  const first = (request.headers.get('accept-language') ?? '').split(',')[0]?.trim().toLowerCase() ?? '';
+  return first.startsWith('pt') ? 'pt' : 'en';
+}
+
+/** Posts no idioma escolhido; se não houver nenhum, todos (página nunca vazia). */
+export function postsForLanguage(posts: ArchivePost[], language: SiteLanguage): ArchivePost[] {
+  const matching = posts.filter((post) => post.language === language);
+  return matching.length > 0 ? matching : posts;
+}
+
 export async function loadPublishedPosts(env: Env): Promise<ArchivePost[]> {
   const { results } = await env.DB.prepare(
     `SELECT id, title, slug, excerpt, language, published_at, created_at
@@ -87,17 +105,6 @@ function renderPostList(posts: ArchivePost[], language: 'pt' | 'en'): string {
   );
 }
 
-function renderArchive(posts: ArchivePost[], heading: string): string {
-  return (
-    `<section class="home-section" aria-labelledby="server-archive-title">` +
-    `<div class="section-heading"><h2 id="server-archive-title">${escapeHtml(heading)}</h2>` +
-    `<span>${posts.length}</span></div>` +
-    `<section lang="pt-BR"><h3>Em português</h3>${renderPostList(posts, 'pt')}</section>` +
-    `<section lang="en"><h3>In English</h3>${renderPostList(posts, 'en')}</section>` +
-    `</section>`
-  );
-}
-
 function pageFrame(content: string, language: 'pt' | 'en' = 'pt', wide = false): string {
   return (
     `<div class="page"><a href="#main-content" class="skip-link">${language === 'en' ? 'Skip to content' : 'Pular para o conteúdo'}</a>` +
@@ -110,7 +117,8 @@ function pageFrame(content: string, language: 'pt' | 'en' = 'pt', wide = false):
 
 const HOME_PER_PAGE = 6;
 
-function renderLatest(posts: ArchivePost[]): string {
+function renderLatest(posts: ArchivePost[], language: SiteLanguage): string {
+  const isPt = language === 'pt';
   const latest = posts.slice(0, HOME_PER_PAGE);
   const items = latest.map((post) => {
     const date = post.published_at || post.created_at;
@@ -127,34 +135,38 @@ function renderLatest(posts: ArchivePost[]): string {
     );
   }).join('');
   const more = posts.length > HOME_PER_PAGE
-    ? `<nav class="pagination"><a class="pagination__button" href="/posts">Ver todos os artigos →</a></nav>`
+    ? `<nav class="pagination"><a class="pagination__button" href="/posts">${isPt ? 'Ver todos os artigos →' : 'See all articles →'}</a></nav>`
     : '';
   return (
     `<section class="home-section home-section--first" aria-labelledby="server-articles-title">` +
-    `<div class="section-heading"><h2 id="server-articles-title">Artigos</h2><span>${posts.length}</span></div>` +
+    `<div class="section-heading"><h2 id="server-articles-title">${isPt ? 'Artigos' : 'Articles'}</h2><span>${posts.length}</span></div>` +
     (latest.length > 0
       ? `<div class="post-cards">${items}</div>${more}`
-      : '<p class="archive__empty">Nenhum artigo publicado.</p>') +
+      : `<p class="archive__empty">${isPt ? 'Ainda não há artigos publicados.' : 'No articles published yet.'}</p>`) +
     `</section>`
   );
 }
 
-export function renderHomeBody(posts: ArchivePost[]): string {
+export function renderHomeBody(posts: ArchivePost[], language: SiteLanguage = 'pt'): string {
   return pageFrame(
     `<h1 class="visually-hidden">Adrian Santos — ${escapeHtml(SITE_NAME)}</h1>` +
-    renderLatest(posts),
-    'pt',
+    renderLatest(postsForLanguage(posts, language), language),
+    language,
     true,
   );
 }
 
-export function renderArticlesBody(posts: ArchivePost[]): string {
+export function renderArticlesBody(posts: ArchivePost[], language: SiteLanguage = 'pt'): string {
+  const visible = postsForLanguage(posts, language);
+  const isPt = language === 'pt';
+  const listLanguage: SiteLanguage = visible.some((post) => post.language === language) ? language : (isPt ? 'en' : 'pt');
   return pageFrame(
-    `<article class="prose prose--page">` +
-    `<h1>Todos os artigos</h1>` +
-    `<p>Arquivo completo de artigos em português e inglês.</p>` +
-    `</article>` +
-    renderArchive(posts, 'Arquivo'),
+    `<section class="home-section" aria-labelledby="server-archive-title">` +
+    `<div class="section-heading"><h1 id="server-archive-title">${isPt ? 'Todos os artigos' : 'All articles'}</h1>` +
+    `<span>${visible.length}</span></div>` +
+    renderPostList(visible, listLanguage) +
+    `</section>`,
+    language,
   );
 }
 
@@ -301,6 +313,8 @@ export async function renderSitePage(
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'public, max-age=0, must-revalidate',
+      // O conteúdo da home e de /posts depende do idioma do visitante.
+      vary: 'Accept-Language',
     },
   });
 }
